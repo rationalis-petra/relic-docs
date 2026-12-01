@@ -3,11 +3,11 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2025-12-04 Thu 14:54 -->
+<!-- 2026-12-01 Tue 16:33 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>System.Memory</title>
-<meta name="author" content="Connor Redfern" />
+<meta name="author" content="Connor Fynn Redfern" />
 <meta name="generator" content="Org Mode" />
 <style type="text/css">
   #content { max-width: 60em; margin: auto; }
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -198,54 +199,62 @@
 <body>
 <div id="content" class="content">
 <h1 class="title">System.Memory</h1>
-<div id="outline-container-orgb5af6df" class="outline-2">
-<h2 id="orgb5af6df">Types</h2>
+<p>
+<a href="../index.html">up</a>
+</p>
+<div id="outline-container-orge2e301b" class="outline-2">
+<h2 id="orge2e301b">Types</h2>
 </div>
 
 
-<div id="outline-container-org6a05f10" class="outline-2">
-<h2 id="org6a05f10">Values</h2>
-<div class="outline-text-2" id="text-org6a05f10">
+<div id="outline-container-org0839818" class="outline-2">
+<h2 id="org0839818">Values</h2>
+<div class="outline-text-2" id="text-org0839818">
 <dl class="org-dl">
 <dt>std-allocator</dt><dd></dd>
 
 
-<dt>(no term)</dt><dd>temp-allocator</dd>
+<dt>temp-allocator</dt><dd></dd>
 
-<dt>(no term)</dt><dd>region-allocator</dd>
+
+<dt>region-allocator</dt><dd></dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org8199451" class="outline-2">
-<h2 id="org8199451">Functions</h2>
-<div class="outline-text-2" id="text-org8199451">
+<div id="outline-container-orgaa27a05" class="outline-2">
+<h2 id="orgaa27a05">Functions</h2>
+<div class="outline-text-2" id="text-orgaa27a05">
 <dl class="org-dl">
 <dt>paged-allocate</dt><dd>Request virtual memory from the platform, of a given size
 and with some set of permissions (read, write, execute). You may get back more
 memory than you requested, as systems often have a (relatively large)
 pagesize, and can only map memory in multiples of this pagesize.</dd>
 
-<dt>std-free</dt><dd>Free memory which was allocated with page_allocate</dd>
+<dt>free</dt><dd>Free memory which was allocated with page_allocate</dd>
 
-<dt>std-alloc :: Utility function, shallow wrapper over (free (use std-allocator))</dt><dd></dd>
+<dt>alloc :: Utility function, shallow wrapper over (free (use std-allocator))</dt><dd></dd>
 
 
-<dt>(no term)</dt><dd>perm-free</dd>
+<dt>free</dt><dd></dd>
 
-<dt>(no term)</dt><dd>temp-alloc</dd>
 
-<dt>(no term)</dt><dd>temp-free</dd>
+<dt>temp-alloc</dt><dd></dd>
 
-<dt>(no term)</dt><dd>region-alloc</dd>
 
-<dt>(no term)</dt><dd>region-free</dd>
+<dt>temp-free</dt><dd></dd>
+
+
+<dt>region-alloc</dt><dd></dd>
+
+
+<dt>region-free</dt><dd></dd>
 </dl>
 </div>
 </div>
 </div>
 <div id="postamble" class="status">
-<p class="author">Author: Connor Redfern</p>
-<p class="date">Created: 2025-12-04 Thu 14:54</p>
+<p class="author">Author: Connor Fynn Redfern</p>
+<p class="date">Created: 2026-12-01 Tue 16:33</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

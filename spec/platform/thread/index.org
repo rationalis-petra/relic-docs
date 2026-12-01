@@ -2,4 +2,5 @@
 #+title: System.Thread
 #+options: num:nil toc:nil
 
+[[file:../index.org][up]]
 

@@ -2,6 +2,8 @@
 #+title: System.Memory
 #+options: num:nil toc:nil
 
+[[file:../index.org][up]]
+
 * Types
 
 

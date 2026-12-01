@@ -1,5 +1,3 @@
-
-
 :root {
     --fg-primary: #a8a7ab;
     --bg-primary: #212025;
@@ -15,6 +13,9 @@
 
     --fg-warning: #FFFF00;
     --fg-error: #FF0000;
+
+    --fg-accent: #a8b8d4;
+    --bg-accent: #252a36;
 }
 
 .outline-2 {
@@ -68,4 +69,35 @@ table {
 
 #postamble {
     text-align: center;
+}
+
+h1.title,
+h2,
+h3,
+h4 {
+    color: var(--fg-accent);
+}
+
+h1.title {
+    letter-spacing: 0.02em;
+}
+
+h2 {
+    border-left: 0.18em solid var(--fg-secondary);
+    padding-left: 0.55em;
+}
+
+dl {
+    margin-top: 1em;
+}
+
+dt {
+    color: var(--fg-secondary);
+    font-weight: bold;
+    padding: 0.25em 0.45em;
+}
+
+dd {
+    margin: 0 0 0.85em 1.25em;
+    padding: 0.2em 0.35em 0.35em;
 }
