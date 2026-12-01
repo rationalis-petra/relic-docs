@@ -48,8 +48,8 @@
   + device-type : The device type - see device type (above)
   + max_push_data_size : The maximum size of arguments that can be provided to a
     dispatch or draw call.
-  + texture_descriptor_size: The size of a texture desciptor on this device, in bytes.
-  + sampler_descriptor_size: The size of a sampler desciptor on this device, in bytes.
+  + texture_descriptor_size: The size of a texture descriptor on this device, in bytes.
+  + sampler_descriptor_size: The size of a sampler descriptor on this device, in bytes.
   + timestamp_period_ns: 
   + sub_texel_precision_bits:
   + texture_compression_bc:
@@ -69,6 +69,15 @@
 + destroy-logical-device : (Proc [LogicalDevice] Unit) ::
   Cleanup. Destroys a logical device.
 
++ get-device-info : Proc [PhysicalDevice] DeviceInfo ::
+  Retrieves device capabilities and properties for a physical device.
+
++ get-physical-device : Proc [LogicalDevice] PhysicalDevice ::
+  Retrieves the physical device underlying a logical device.
+
++ get-texture-heap-alignment : Proc [LogicalDevice] U32 ::
+  Retrieves the required texture heap alignment for the logical device.
+
 * Windowing & Swapchain
 + Surface : Type ::
   A surface is a handle to a window that is usable by hedron as a render target.
@@ -76,49 +85,41 @@
 + Swapchain : Type ::
   When rendering to a surface, the GPU cannot necessarily directly write to data
   representing the surface's pixels. Instead, the swapchain maintains a list of
-  images (RenderViews), and the GPU renders one of these images. When the GPU is
-  complete we signal to the window system that the image is ready to display
-  (present) to the screen. We then request the next image in the list. The
-  swapchain is responsible for handling these images and the synchronization
-  with the window system. 
+  images (RenderViews), and the GPU renders one of these images. When rendering
+  is complete, Hedron presents the image to the window system and then acquires
+  the next image. The swapchain also handles synchronization with the window
+  system.
 
 + RenderView : Type ::
-  Represents an image that can be rendered/drawn to by the GPU. This may be a
-  swapchain image or a texture.
+  Represents an image that can be rendered to by the GPU. A render view may refer
+  to a swapchain image or to a texture view created with =create-render-view=.
 
-+ create-surface : Proc [Window Instance] (Result Surface ErrorCode) ::
-  Creates a surface that can be rendered to from a system window.
-
-+ destroy-surface : Proc [Surface] Unit ::
-  Destroys a vulkan surface. Necessary cleanup either when the surface is no
-  longer needed.
-
-+ create-swapchain : Proc [LogicalDevice Surface] (Result Swapchain ErrorCode) ::
-  Create a swapchain from a surface. Only one swapchain should be created per surface.
++ create-swapchain : Proc [LogicalDevice Window] (Result Swapchain ErrorCode) ::
+  Creates a swapchain for the given logical device and system window. Only one
+  swapchain should be created for a window. The result is an =ErrorCode= if
+  creation fails.
 
 + destroy-swapchain : Proc [Swapchain] Unit ::
-  Destroy the swapchain associated with a surface. Necessary cleanup when the
-  swapchain is no longer needed.
+  Destroys the swapchain and releases its associated synchronization and render
+  view resources.
 
 + next-frame : Proc [Swapchain] RenderView ::
-  Retrieve the next frame from the swapchain. Not that, with the exception of
-  the first frame, next frame must be called only after =present= (below), i.e.
-  you application will have =(next-fame sc)= .... =(present sc)= ... =(next-fame
-  sc)= etc.
+  Retrieves the next render view from the swapchain. Except for the first frame,
+  =next-frame= must be called only after =present=. A typical frame sequence is
+  =(next-frame sc)=, submit rendering commands, =(present sc)=, then repeat.
 
 + resize-notify : Proc [Swapchain (Struct [.width U32] [.height U32])] Unit ::
-  When receiving a resize window event, the swapchain must be notified that the
-  window has resized. 
+  Notifies the swapchain that its window has resized. Call this in response to a
+  window resize event before acquiring a frame at the new size.
 
 + present : Proc [Swapchain] Unit ::
-  After a command buffer which draws to the current frame (RenderView) has been
-  submitted (see commands), even when the image has finished rendering, it will
-  not be presented to the user. Instead, you must call =present= to display the
-  image.
+  Presents the most recently acquired swapchain image after the command buffer
+  rendering into it has been submitted. Submission alone does not display the
+  image to the user, but instead queues it for display.
 
 * Memory 
-These are functions for managing device memory, i.e. the memory of an attached
-device. These functions are intended to be called infrequently - client
+These are procedures for managing device memory, i.e. the memory of an attached
+device. These procedures are intended to be called infrequently - client
 applications are intended to create a small number of heaps, i.e. large chunks
 of reserved memory. These heaps then ought to sub-divided, distributing the
 memory as needed to variour resources. 
@@ -196,192 +197,592 @@ memory as needed to variour resources.
   Releases the memory associated with a device heap.
 
 * Textures
-# TODO: many of the descriptions here are skeletons and need more detail.
 + Format : Type ::
+  An enum of texture and render-target formats. It includes sRGB and linear 8-,
+  16-, and 32-bit formats, floating-point formats, depth/stencil formats,
+  packed formats, and compressed formats.
+
+  #+begin_src relic
+(Named Format
+  Enum 64
+    :r8-srgb
+    :rg8-srgb
+    :rgba8-srgb
+    :bgra8-srgb
+    :rgba4-unorm
+    :r5g5b5a1-unorm
+    :r5g6b5-unorm
+    :r8-unorm
+    :rg8-unorm
+    :rgba8-unorm
+    :brga8-unorm
+    :r16-unorm
+    :rg16-unorm
+    :rgba16-unorm
+    :r8-uint
+    :rg8-uint
+    :rgba8-uint
+    :brga8-uint
+    :r16-uint
+    :rg16-uint
+    :rgba16-uint
+    :r32-uint
+    :rg32-uint
+    :rgb32-uint
+    :rgba32-uint
+    :r16-float
+    :rg16-float
+    :rgba16-float
+    :r32-float
+    :rg32-float
+    :rgb32-float
+    :rgba32-float
+    :rgb10,a2-unorm
+    :rg11b10,-float
+    :d16-unorm
+    :d24-unorm-s8-uint
+    :d32-float
+    :s8-uint
+    :d32-float-s8-uint
+    :eac-rg
+    :astc-4x4-srgb
+    :astc-4x4-unorm
+    :bc3-srgb
+    :bc3-unorm
+    :bc5-rg
+    :bc6h-ufloat
+    :bc6h-sfloat
+    :bc7-srgb
+    :bc7-unorm)
+  #+end_src
 
 + CompareOp : Type ::
-  Values: ~:never~, ~:<~, ~:=~, ~:<=~, ~:>~, ~:!=~, ~:>=~, ~:always~
+  Values: ~:never~, ~:<~, ~:=~, ~:<=~, ~:>~, ~:!=~, ~:>=~, ~:always~.
+  A comparison used for sampler depth comparisons and depth-stencil state.
 
 + TextureShape : Type ::
-  Values: ~:one-d~, ~:two-d~, ~:three-d~, ~:cube~, ~:two-d-array~, ~:cube-array~
+  Values: ~:one-d~, ~:two-d~, ~:three-d~, ~:cube~, ~:two-d-array~, ~:cube-array~.
 
 + TextureUsage : Type ::
-  Flags:
-  + ~:sampled~: Texture can be sampled, i.e. read from.
-  + ~:storage~: Texture can be written to.
-  + ~:colour-attachment~: Texture can rendered to via draw, taking colour data from
-    the rendered output.
-  + ~:depth-attachment~: Texture can rendered to via draw, taking depth data from
-    the rendered output.
-  + ~:transfer-source~: Can copy data into texture as a bulk operation.
-  + ~:transfer-destination~: Can copy data out of a texture as a bulk operation.
+  Usage flags describe how a texture may be used:
+  + ~:sampled~: Texture can be read by a shader through a sampler.
+  + ~:storage~: Texture can be read or written by a shader in storage mode.
+  + ~:colour-attachment~: Texture can be a colour target of a render pass.
+  + ~:depth-stencil-attachment~: Texture can be a depth or stencil target.
+  + ~:transfer-source~: Data can be copied from the texture.
+  + ~:transfer-destination~: Data can be copied into the texture.
 
 + Texture : Type ::
-  Opaque handle into a texture type
+  Opaque handle to a texture owned by a =TextureHeap=. A texture must be destroyed
+  explicitly when it is no longer needed.
 
 + TextureHeapOwner : Type ::
-  Opaque handle into internal information about a texture heap, needed by hedron
-  to cleanup a texture heap. 
+  Opaque handle to internal data used to manage and clean up a texture heap.
 
 + TextureHeap : Type ::
+  A block of device memory allocated for textures.
+
+  #+begin_src relic
+(Named TextureHeap Struct
+  [.owner TextureHeapOwner]
+  [.memsize U64])
+  #+end_src
 
 + TextureDescription : Type ::
+  Fully describes the dimensions, format, and usages of a texture.
+
+  #+begin_src relic
+(Named TextureDescription
+  Struct
+    [.shape TextureShape]
+    [.extent Tile [3] U32]
+    [.mip-levels U32]
+    [.layer-count U32]
+    [.format Format]
+    [.format-is-mutable Bool]
+    [.usage TextureUsage])
+  #+end_src
+
+  + shape : dimensionality of the texture.
+  + extent : width, height, and depth for the texture. Unused dimensions should
+    normally be set to 1.
+  + mip-levels : number of mip levels.
+  + layer-count : number of array layers or physical slices.
+  + format : pixel or block format of the texture.
+  + format-is-mutable : whether the texture format may be reinterpreted while
+    creating views.
+  + usage : combination of =TextureUsage= flags.
 
 + TextureCopyDescription : Type ::
+  Describes a subresource range and memory layout for a texture copy.
+
+  #+begin_src relic
+(Named TextureCopyDescription
+  Struct
+    [.mip-level U32]
+    [.base-slice U32]
+    [.slice-count U32]
+    [.offsed Tile [3] U32]
+    [.extent Tile [3] U32]
+    [.row-pitch-bytes U64]
+    [.slice-pitch-bytes U64])
+  #+end_src
 
 + TextureDescriptorType : Type ::
+  Selects the kind of texture descriptor written by
+  =write-texture-descriptor=. Values are ~:sampled~ and ~:storage~.
 
 + TextureAspect : Type ::
+  Selects the view aspect. ~:automatic~ selects colour, or depth before stencil;
+  ~:colour~, ~:depth~, and ~:stencil~ select an aspect explicitly.
 
 + TextureDescriptorDescription : Type ::
-  
+  Selects the format and subresources represented by a texture descriptor.
+  ~:none~ for =format= inherits the texture format. A mip or layer count of zero
+  selects all remaining mip levels or array layers.
+
+  #+begin_src relic
+(Named TextureDescriptorDescription
+  Struct
+    [.format Maybe Format]
+    [.aspect TextureAspect]
+    [.base-mip U32]
+    [.mip-count U32]
+    [.base-layer U32]
+    [.layer-count U32])
+  #+end_src
+
 + AddressMode : Type ::
+  Controls what happens when texture coordinates fall outside $[0,1]$:
+  ~:repeat~, ~:mirrored-repeat~, or ~:clamp-to-edge~.
 
 + Filter : Type ::
+  Texture magnification, minification, or mip filter. Values are ~:nearest~ and
+  ~:linear~.
+
 + SamplerDescription : Type ::
+  #+begin_src relic
+(Named SamplerDescription
+  Struct
+    [.min-filter Filter]
+    [.mag-filter Filter]
+    [.mip-filter Filter]
+    [.address-u AddressMode]
+    [.address-v AddressMode]
+    [.address-w AddressMode]
+    [.anisotropic Bool]
+    [.comparison CompareOp])
+  #+end_src
+
 + RenderViewDescription : Type ::
+  Selects a texture subresource when creating a render view.
+
+  #+begin_src relic
+(Named RenderViewDescription
+  Struct
+    [.mip-level U32]
+    [.slice U32])
+  #+end_src
 
 + create-texture-heap : Proc [U64] TextureHeap ::
-+ destory-texture-heap : Proc [TextureHeap] Unit ::
+  Allocates a texture heap with room for the requested number of bytes.
+  =texture-size-align= and =get-texture-heap-alignment= can be used to determine
+  heap requirements.
+
++ destroy-texture-heap : Proc [TextureHeap] Unit ::
+  Releases the texture heap and the resources it owns.
+
 + create-render-view : Proc [Texture RenderViewDescription] RenderView ::
-+ destroy-render_view : Proc [RenderView] Unit ::
+  Creates a renderable view of a texture subresource.
+
++ destroy-render-view : Proc [RenderView] Unit ::
+  Destroys a render view without destroying its underlying texture.
+
 + texture-size-align : Proc [TextureDescription] (Struct [.size U64] [.align U64]) ::
+  Returns the size and alignment required for a texture description.
+
 + create-texture : Proc [TextureDescription TextureHeap U64] Texture ::
+  Creates a texture in a texture heap at the specified byte offset.
+
 + destroy-texture : Proc [Texture] Unit ::
+  Destroys a texture. The backing texture heap is destroyed separately.
+
 + write-texture-descriptor : Proc [Address Texture TextureDescriptorType TextureDescriptorDescription] Unit ::
+  Writes a sampled or storage texture descriptor to a CPU address in a texture
+  descriptor heap.
+
 + write-sampler-descriptor : Proc [Address SamplerDescription] Unit ::
+  Writes a sampler descriptor to a CPU address in a sampler descriptor heap.
 
 * Pipeline
 + Cull : Type ::
-  The cull type is used to configure fa
-  
+  Culling prevents a triangle from being rendered when it faces away from the
+  camera or discards every face. Triangles have a front and back side based on
+  the winding, or drawing order, of their three vertices.
+
+  The values are ~:counter-clockwise~ (discard triangles with counter-clockwise
+  winding), ~:clockwise~ (discard triangles with clockwise winding), ~:all~
+  (discard every triangle), and ~:none~ (do not discard faces).
+
 + BlendOp : Type ::
+  Selects how source and destination colour or alpha values are combined:
+  ~:+~, ~:-~, ~:reverse-~, ~:min~, and ~:max~.
+
 + BlendFactor : Type ::
+  Selects a source or destination factor for blending:
+  ~:zero~, ~:one~, ~:source-colour~, ~:dest-colour~, ~:source-alpha~,
+  ~:dest-alpha~, ~:one-minus-source-colour~, ~:one-minus-dest-colour~,
+  ~:one-minus-source-alpha~, ~:one-minus-test-alpha~, and ~:alpha-saturate~.
+
 + BlendComponentState : Type ::
-+ BlendState : Type ::
-+ ColourTarget : Type ::
-+ DepthBias : Type ::
-+ RasterDescription : Type ::
+  Controls one colour or alpha blend component.
+
   #+begin_src relic
-(Named RasterDescription Struct 
+(Struct
+  [.source Factor]
+  [.destination Factor]
+  [.operation BlendOp])
+  #+end_src
+
++ BlendState : Type ::
+  Separately configures colour and alpha blending.
+
+  #+begin_src relic
+(Struct
+  [.colour BlendComponentState]
+  [.alpha BlendComponentState])
+  #+end_src
+
++ ColourTarget : Type ::
+  Describes a render-pass colour attachment target.
+
+  #+begin_src relic
+(Named ColourTarget
+  Struct
+    [.format Format]
+    [.blend Maybe BlendState]
+    [.write-mask U8])
+  #+end_src
+
+  =write-mask= selects which RGBA components may be written. It is stored as a
+  bit mask: bit 0 writes red, bit 1 green, bit 2 blue, and bit 3 alpha.
+
++ DepthBias : Type ::
+  Adjusts the depth value produced by a rasterized fragment.
+
+  #+begin_src relic
+(Named DepthBias Struct
+  [.constant F32]
+  [.clamp F32]
+  [.slope F32])
+  #+end_src
+
++ RasterDescription : Type ::
+  Configures the fixed-function raster stage for a graphics pipeline.
+
+  #+begin_src relic
+(Named RasterDescription Struct
   [.cull Cull]
   [.depth-format Maybe Format]
   [.depth-bias Maybe DepthBias]
   [.stencil-format Maybe Format]
   [.colour-targets Slice ColourTarget])
   #+end_src
- 
-  Explanation of fields
-  + cull : determines which face winding type (from the perspective of the
-    camera) is culled. Usually either clorkwise or counter-clockwise. See the
-    =Cull= types for more detail.
-  
-+ Pipeline : Type ::
-  Opaque handle over a GPU pipeline. This is used both for compute pipelines and
-  raster pipelines.
 
-+ create-compute-pipeline : Proc [(Slice U32)] Pipeline) ::
+  + cull : controls triangle face culling. Culling avoids shading and storing
+    triangles that do not need to be visible. =:counter-clockwise= removes faces
+    whose vertices appear counter-clockwise from the camera, =:clockwise= removes
+    faces whose vertices appear clockwise, =:all= removes every face, and
+    =:none= leaves both sides drawable. See =Cull= above for the value names.
+  + depth-format : enables a depth attachment using the selected =Format=. Depth
+    stores the distance from the camera for each rendered pixel. It lets the
+    rasterizer keep the closest fragment, so an object in front is not
+    overwritten by an object farther away. =:none= disables the depth attachment.
+  + depth-bias : offsets the depth value written by rasterized fragments. This
+    is useful for reducing z-fighting, where overlapping surfaces have depth
+    values so close that they repeatedly alternate. =:none= disables biasing.
+  + stencil-format : enables stencil output using the selected =Format=. A
+    stencil buffer stores an integer mask, usually one byte per pixel, that can
+    restrict or identify later drawing. It is commonly used for outlines, portals,
+    decals, and masks. =:none= disables stencil output.
+  + colour-targets : describes each output image used for final pixel colour.
+    Each =ColourTarget= provides a pixel format, optional blending, and a
+    write-mask that chooses the RGBA components to modify. The number and format
+    of targets must match the attachments supplied to the render pass.
+
++ Pipeline : Type ::
+  Opaque handle to a graphics or compute pipeline. When constructing a command buffer, 
+  use =set-pipeline= to activate the pipeline, making it the default for subsequent like
+  draw or dispatch.
+
++ create-compute-pipeline : Proc [(Slice U32)] Pipeline ::
+  Creates a pipeline from SPIR-V compute shader words.
 
 + FirstStageIR : Type ::
+  Selects the type of the first graphics stage. ~:vertex-ir~ provides a normal
+  vertex shader; ~:meshlet-ir~ provides mesh-shader IR.
+
 + create-graphics-pipeline : Proc [(Enum 64 [:vertex-ir (Slice U32)] [:meshlet-ir (Slice U32)]) (Slice U32) RasterDescription] Pipeline ::
-  
+  Creates a graphics pipeline. The first argument is a tagged enum containing
+  vertex or meshlet IR, the second argument is fragment/pixel shader IR, and the
+  third argument is the raster description.
+
 + destroy-pipeline : Proc [Pipeline] Unit ::
-  Destory either a compute or raster pipeline. Necessary cleanup once they are
-  no longer needed.
+  Destroys a graphics or compute pipeline and releases its resources.
 
 + Semaphore : Type ::
   A semaphore is a primitive used for GPU-CPU synchronization. Semaphores in
   Hedron are timeline semaphores, meaning that they are associated with an
-  unsigned interger. This integer is only allowed to increase. To signal the
-  semaphore, the GPU increments it to a specific value, and to wait on the
-  semaphore, the CPU waits for it to reach a specific value.
+  unsigned integer timeline value. This integer is only allowed to increase.
+
+  To signal the semaphore, the GPU increments it to a specific value. Hedron's
+  submit operation completes work on the GPU and then signals the semaphore when
+  the supplied commands are complete. To wait on the semaphore, the CPU calls
+  =wait-semaphore= and blocks until the semaphore reaches at least the requested
+  value.
+
+  Timeline semaphores allow one semaphore to represent multiple completion
+  points. A caller may wait for value 10 while later work signals value 20, as
+  opposed to replacing or resetting a single binary signal.
 
 + create-semaphore : Proc [U64] Semaphore ::
   Create a new semaphore for use with the =current-device=. The argument is the
   initial value of the semaphore.
 
 + wait-semaphore : Proc [Semaphore U64] Unit ::
-  The host (CPU) will until the provided semaphore's internal value reaches the
-  provided value.
+  The host (CPU) waits until the provided semaphore's internal value reaches the
+  provided value. If the semaphore is already at or beyond that value, this
+  function does not block.
 
 + destroy-semaphore : Proc [Semaphore] Unit ::
-  Cleanup. Indicates to hedron that any resources allocated to this semaphore
-  can be freed up and reused.
+  Cleanup. Indicates to Hedron that resources allocated to this semaphore can be
+  freed and reused. The semaphore must no longer be used after it is destroyed.
 
 * Commands
 + CommandBuffer : Type ::
-  A command buffer represents a list of commands that will get executed on the
-  CPU. All functions which add a command to this command buffer do very little
-  when executed, instead simply appending them to the list. It is only at the
-  point that submit-commands is called are these sent to the GPU for execution.
-  
-+ start-recording : (Proc [] CommandBuffer) :: 
-  Creates a new command-buffer for the =current-device=.
-  
+  Represents a list of commands recorded for a device. Recording functions append
+  commands and perform little work immediately; =submit-commands= sends all
+  recorded commands to the GPU for execution.
+
++ start-recording : (Proc [] CommandBuffer) ::
+  Creates and begins recording a command buffer on =current-device=.
+
 + submit-commands : (Proc [(Slice CommandBuffer) Semaphore U64] Unit) ::
-  Submits a list of command buffers to the =current-device=. Once the commands
-  in all buffers are complete, the GPU will signal the provided semaphore by
-  setting it to the provided value, if doing so would increment the semaphore's value.
+  Submits command buffers to =current-device=. After every command in the buffers
+  completes, Hedron signals the supplied semaphore to the supplied timeline
+  value, provided that it would increase the semaphore value.
 
 + Stage : Type ::
-  When submitting commands to a command buffer, 
+  Identifies pipeline stages and barrier scopes:
+  ~:indirect~, ~:index-input~, ~:vertex~, ~:task~, ~:mesh~,
+  ~:depth-stencil-tests~, ~:fragment~, ~:colour-output~, ~:compute~,
+  ~:transfer~, ~:host~, and ~:all~.
+
   #+begin_src relic
 (Named Stage Flags
-       :indirect
-       :index-input
-       :vertex
-       :task
-       :mesh
-       :depth-stencil-tests
-       :fragment
-       :colour-output
-       :compute
-       :transfer
-       :host
-       :all)
+  :indirect
+  :index-input
+  :vertex
+  :task
+  :mesh
+  :depth-stencil-tests
+  :fragment
+  :colour-output
+  :compute
+  :transfer
+  :host
+  :all)
   #+end_src
 
 + Access : Type ::
-+ LoadOp : Type ::
-+ StoreOp : Type ::
-+ ColourAttachment : Type ::
-+ DepthAttachment : Type ::
-+ StencilAttachment : Type ::
-+ RenderDescription : Type ::
+  Describes which resource access a barrier synchronizes:
+
   #+begin_src relic
-(Named RenderDescription Struct 
+(Named Access Flags
+  :transfer-read
+  :transfer-write
+  :shader-read
+  :shader-write
+  :colour-read
+  :colour-write
+  :depth-stencil-read
+  :depth-stencil-write
+  :indirect-read
+  :index-read
+  :host-read
+  :descriptor-read)
+  #+end_src
+
++ LoadOp : Type ::
+  Selects the initial contents of an attachment when a render pass starts:
+  ~:load~ preserves contents, ~:clear~ initializes them with =clear=, and
+  ~:discard~ does not initialize the contents.
+
++ StoreOp : Type ::
+  Selects whether attachment contents are retained after a render pass:
+  ~:store~ preserves them and ~:discard~ discards them.
+
++ ColourAttachment : Type ::
+  #+begin_src relic
+(Named ColourAttachment Struct
+  [.view RenderView]
+  [.load LoadOp]
+  [.store StoreOp]
+  [.clear Tile [4] F32])
+  #+end_src
+
++ DepthAttachment : Type ::
+  #+begin_src relic
+(Named DepthAttachment Struct
+  [.view RenderView]
+  [.load LoadOp]
+  [.store StoreOp]
+  [.clear F32])
+  #+end_src
+
++ StencilAttachment : Type ::
+  #+begin_src relic
+(Named StencilAttachment Struct
+  [.view RenderView]
+  [.load LoadOp]
+  [.store StoreOp]
+  [.clear U8])
+  #+end_src
+
++ RenderDescription : Type ::
+  Describes attachments and load/store operations for a render pass.
+
+  #+begin_src relic
+(Named RenderDescription Struct
   [.colours Slice ColourAttachment]
   [.depth Maybe DepthAttachment]
   [.stencil Maybe StencilAttachment])
   #+end_src
+
 + IndexType : Type ::
+  Selects 16-bit or 32-bit indices: ~:u16~ or ~:u32~.
 
 + barrier : (Proc [CommandBuffer Stage Access Stage Access] Unit) ::
+  Inserts a dependency between pipeline stages and resource accesses. The first
+  pair describes the preceding stage/access and the second pair describes the
+  following stage/access.
+
 + set-pipeline : (Proc [CommandBuffer Pipeline] Unit) ::
+  Sets the pipeline used by subsequent dispatch or draw commands.
+
 + set-sampler-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit) ::
+  Sets the sampler descriptor heap for subsequent shader commands.
+
 + set-texture-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit) ::
+  Sets the texture descriptor heap for subsequent shader commands.
+
 + start-render-pass : (Proc [CommandBuffer RenderDescription] Unit) ::
+  Begins a render pass using the supplied attachments.
+
 + end-render-pass : (Proc [CommandBuffer] Unit) ::
+  Ends the active render pass.
+
 + copy-memory : (Proc [CommandBuffer DeviceRange DeviceRange] Unit) ::
+  Copies bytes from one device range to another.
+
 + copy-memory-to-texture : (Proc [CommandBuffer DeviceRange Texture TextureCopyDescription] Unit) ::
+  Copies a device-memory range into a texture subresource using the copy
+  description.
+
 + copy-texture-to-memory : (Proc [CommandBuffer Texture DeviceRange TextureCopyDescription] Unit) ::
+  Copies a texture subresource into a device-memory range using the copy
+  description.
+
 + dispatch : (All [A] Proc [CommandBuffer A (Tile [3] U32)] Unit) ::
+  Appends a compute dispatch to =buffer=. Dispatches are divided into
+  three-dimensional groups of work, as counted by =group-count=. The GPU executes
+  the active compute pipeline once for each workgroup in the dispatch.
+
+  The parameters are:
+  + buffer : The command buffer that receives the dispatch command.
+  + args : A - Push data supplied to the compute shader. It is expected that the
+    layout of =A= matches the layout of the shader's push constants.
+  + group-count : A three-dimensional tile of unsigned 32-bit integers giving
+    the number of workgroups along the X, Y, and Z axes. Individual shader
+    invocations can obtain their workgroup position and local position in the
+    shader.
+
 + dispatch-indirect : (All [A] Proc [CommandBuffer A DeviceRange] Unit) ::
+  Appends a compute dispatch whose workgroup counts are read from =arguments= at
+  execution time. This lets GPU-produced or previously stored data control the
+  dispatch size without transferring the arguments back to the CPU.
+
+  The parameters are:
+  + buffer : The command buffer that receives the indirect dispatch command.
+  + args : A - Push data supplied to the compute shader. It is expected that the
+    layout of =A= matches the layout of the shader's push constants.
+  + arguments : A =DeviceRange= containing three =U32= values, in X, Y, Z order,
+    giving the number of workgroups along each axis.
+
 + draw : (All [A] Proc [CommandBuffer A U32 U32 U32 U32] Unit) ::
-  Using the current pipeline and render-pass, both of which must have been set
-  with =set-pipeline= and =set-render-pass=, respectively. The parameters are:
-  + buffer : CommandBuffer - The command buffer this draw call is appended to
-  + args : A - The argument provided as push constants to the vertex and
-    fragment shaders. Note that it is expected that the layout of A and the
-    layout of the push constants match.
-  + nvertices : U64 - The number vertices to draw.
-  + ninstances : U64 - The number of instances to draw
-  + vertex-start : U64 - The index of the first vertex. For instance, if
-    nvertices is 3 and vertex-start is 0, then in the shaders, gl_vertexIndex
-    will be either 0, 1, or 2. If nvertices i 3 and vertex-start is 3, then it
-    will range over 3, 4 and 5 instead.
-  + instance-start : Same as vertex-start, but for the instance.
+  Using the current pipeline and render pass, both of which must have been set
+  with =set-pipeline= and =start-render-pass= respectively, appends a non-indexed
+  draw to =buffer=. The parameters are:
+  + buffer : The command buffer that receives the draw command.
+  + args : A - The argument supplied as push constants to the vertex and fragment
+    shaders. It is expected that the layout of =A= matches the layout of the
+    shaders' push constants.
+  + nvertices : The number of vertices to draw.
+  + ninstances : The number of instances to draw. Each instance is a separate
+    copy of the same geometry, with =gl_InstanceIndex= available to distinguish
+    it in the shader.
+  + vertex-start : The index of the first vertex. For example, if =nvertices= is
+    3 and =vertex-start= is 0, =gl_VertexIndex= will be 0, 1, and 2. If
+    =vertex-start= is 3, it will range over 3, 4, and 5 instead.
+  + instance-start : The starting instance index, with the same offset behaviour
+    as =vertex-start= for instances. The first instance is =instance-start= and
+    subsequent instances use consecutive indices.
 
 + draw-indexed : (All [A] Proc [CommandBuffer A DeviceRange IndexType U32 U32 U32 U32 U32] Unit) ::
+  Appends an indexed draw to =buffer=. Indexed drawing reads vertex indices from
+  =indices=, allowing multiple vertices to share or reuse vertex data. The
+  command uses the current pipeline and active render pass set by
+  =set-pipeline= and =start-render-pass=. The parameters are:
+  + buffer : The command buffer that receives the draw command.
+  + args : A - Push constants supplied to the vertex and fragment shaders.
+    Its layout is expected to match that of the shaders' push constants.
+  + indices : The =DeviceRange= containing the index buffer. Its bytes must be
+    interpreted according to =index-type=.
+  + index-type : ~:u16~ or ~:u32~, selecting the size of each index.
+  + nindices : The number of indices to process.
+  + ninstances : The number of copies of the indexed geometry to draw.
+  + first-index : The offset from the start of the index buffer at which drawing
+    begins, measured in indices rather than bytes.
+  + vertex-offset : A value added to every index read from the index buffer to
+    obtain the vertex index. This allows separate sections of vertex data to be
+    used with the same index buffer.
+  + first-instance : The instance index assigned to the first instance.
+
 + draw-indirect : (All [A] Proc [CommandBuffer A DeviceRange U32 U32] Unit) ::
+  Appends one or more non-indexed draws whose parameters are read from
+  =arguments=. Indirect drawing allows the GPU or previously prepared device data
+  to choose draw counts and offsets without copying them to the CPU.
+
+  The parameters are:
+  + buffer : The command buffer that receives the indirect draw commands.
+  + args : A - Push constants supplied to the vertex and fragment shaders.
+  + arguments : A =DeviceRange= containing the indirect draw parameter records.
+  + draw-count : The number of draw records to execute.
+  + stride : The byte distance between consecutive draw records in =arguments=.
+    The stride must be large enough to contain one record and may include extra
+    padding.
+
 + draw-indexed-indirect : (All [A] Proc [CommandBuffer A DeviceRange IndexType DeviceRange U32 U32] Unit) ::
+  Appends one or more indexed draws whose parameters are read from =arguments=.
+  The index buffer is supplied separately, while the indirect records specify
+  index counts and instance/vertex offsets for each draw.
+
+  The parameters are:
+  + buffer : The command buffer that receives the indirect indexed draw commands.
+  + args : A - Push constants supplied to the vertex and fragment shaders.
+  + indices : The =DeviceRange= containing the index buffer.
+  + index-type : ~:u16~ or ~:u32~, selecting the size of each index.
+  + arguments : A =DeviceRange= containing one or more indirect indexed-draw
+    parameter records.
+  + draw-count : The number of draw records to execute.
+  + stride : The byte distance between consecutive records in =arguments=.

@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-12-01 Tue 14:10 -->
+<!-- 2026-12-01 Tue 16:24 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>System.Hedron</title>
@@ -195,6 +195,38 @@
   .org-svg { }
 </style>
 <link rel="stylesheet" href="../../../doc-style.css" type="text/css"/>
+<script>
+  window.MathJax = {
+    tex: {
+      ams: {
+        multlineWidth: '85%'
+      },
+      tags: 'ams',
+      tagSide: 'right',
+      tagIndent: '.8em'
+    },
+    chtml: {
+      scale: 1.0,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    svg: {
+      scale: 1.0,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    output: {
+      font: 'mathjax-modern',
+      displayOverflow: 'overflow'
+    }
+  };
+</script>
+
+<script
+  id="MathJax-script"
+  async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
 </head>
 <body>
 <div id="content" class="content">
@@ -202,9 +234,9 @@
 <p>
 <a href="../index.html">up</a>
 </p>
-<div id="outline-container-org98bbfd0" class="outline-2">
-<h2 id="org98bbfd0">Errors</h2>
-<div class="outline-text-2" id="text-org98bbfd0">
+<div id="outline-container-org5695f3e" class="outline-2">
+<h2 id="org5695f3e">Errors</h2>
+<div class="outline-text-2" id="text-org5695f3e">
 <dl class="org-dl">
 <dt>ErrorCode : Type</dt><dd>This type is returned by functions which may encounter an error.</dd>
 
@@ -212,9 +244,9 @@
 </dl>
 </div>
 </div>
-<div id="outline-container-org6d1bd54" class="outline-2">
-<h2 id="org6d1bd54">Context</h2>
-<div class="outline-text-2" id="text-org6d1bd54">
+<div id="outline-container-orgd726f02" class="outline-2">
+<h2 id="orgd726f02">Context</h2>
+<div class="outline-text-2" id="text-orgd726f02">
 <dl class="org-dl">
 <dt>Instance : Type</dt><dd>An instance represents global internal state needed by Hedron. From an API user
 perspective, instances have little use beyond creating devices and swapchains.</dd>
@@ -225,9 +257,9 @@ perspective, instances have little use beyond creating devices and swapchains.</
 </dl>
 </div>
 </div>
-<div id="outline-container-org41dda68" class="outline-2">
-<h2 id="org41dda68">Devices</h2>
-<div class="outline-text-2" id="text-org41dda68">
+<div id="outline-container-org6c10f99" class="outline-2">
+<h2 id="org6c10f99">Devices</h2>
+<div class="outline-text-2" id="text-org6c10f99">
 <dl class="org-dl">
 <dt>PhysicalDevice : Type</dt><dd>A physical device represents an actual, physical device in the compute (as the
 name implies). The only thing you can do with a physical device, however, is
@@ -253,8 +285,8 @@ device. Possible values are:
 <li>device-type : The device type - see device type (above)</li>
 <li>max_push_data_size : The maximum size of arguments that can be provided to a
 dispatch or draw call.</li>
-<li>texture_descriptor_size: The size of a texture desciptor on this device, in bytes.</li>
-<li>sampler_descriptor_size: The size of a sampler desciptor on this device, in bytes.</li>
+<li>texture_descriptor_size: The size of a texture descriptor on this device, in bytes.</li>
+<li>sampler_descriptor_size: The size of a sampler descriptor on this device, in bytes.</li>
 <li>timestamp_period_ns:</li>
 <li>sub_texel_precision_bits:</li>
 <li>texture_compression_bc:</li>
@@ -270,57 +302,57 @@ slice needs to be freed by the caller.</dd>
 <dt>create-logical-device : (Proc [PhysicalDevice Instance] (Result LogicalDevice ErrorCode))</dt><dd>Creates a new logical device for a given physical device and instance.</dd>
 
 <dt>destroy-logical-device : (Proc [LogicalDevice] Unit)</dt><dd>Cleanup. Destroys a logical device.</dd>
+
+<dt>get-device-info : Proc [PhysicalDevice] DeviceInfo</dt><dd>Retrieves device capabilities and properties for a physical device.</dd>
+
+<dt>get-physical-device : Proc [LogicalDevice] PhysicalDevice</dt><dd>Retrieves the physical device underlying a logical device.</dd>
+
+<dt>get-texture-heap-alignment : Proc [LogicalDevice] U32</dt><dd>Retrieves the required texture heap alignment for the logical device.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org6899063" class="outline-2">
-<h2 id="org6899063">Windowing &amp; Swapchain</h2>
-<div class="outline-text-2" id="text-org6899063">
+<div id="outline-container-orgab72b7d" class="outline-2">
+<h2 id="orgab72b7d">Windowing &amp; Swapchain</h2>
+<div class="outline-text-2" id="text-orgab72b7d">
 <dl class="org-dl">
 <dt>Surface : Type</dt><dd>A surface is a handle to a window that is usable by hedron as a render target.</dd>
 
 <dt>Swapchain : Type</dt><dd>When rendering to a surface, the GPU cannot necessarily directly write to data
 representing the surface's pixels. Instead, the swapchain maintains a list of
-images (RenderViews), and the GPU renders one of these images. When the GPU is
-complete we signal to the window system that the image is ready to display
-(present) to the screen. We then request the next image in the list. The
-swapchain is responsible for handling these images and the synchronization
-with the window system.</dd>
+images (RenderViews), and the GPU renders one of these images. When rendering
+is complete, Hedron presents the image to the window system and then acquires
+the next image. The swapchain also handles synchronization with the window
+system.</dd>
 
-<dt>RenderView : Type</dt><dd>Represents an image that can be rendered/drawn to by the GPU. This may be a
-swapchain image or a texture.</dd>
+<dt>RenderView : Type</dt><dd>Represents an image that can be rendered to by the GPU. A render view may refer
+to a swapchain image or to a texture view created with <code>create-render-view</code>.</dd>
 
-<dt>create-surface : Proc [Window Instance] (Result Surface ErrorCode)</dt><dd>Creates a surface that can be rendered to from a system window.</dd>
+<dt>create-swapchain : Proc [LogicalDevice Window] (Result Swapchain ErrorCode)</dt><dd>Creates a swapchain for the given logical device and system window. Only one
+swapchain should be created for a window. The result is an <code>ErrorCode</code> if
+creation fails.</dd>
 
-<dt>destroy-surface : Proc [Surface] Unit</dt><dd>Destroys a vulkan surface. Necessary cleanup either when the surface is no
-longer needed.</dd>
+<dt>destroy-swapchain : Proc [Swapchain] Unit</dt><dd>Destroys the swapchain and releases its associated synchronization and render
+view resources.</dd>
 
-<dt>create-swapchain : Proc [LogicalDevice Surface] (Result Swapchain ErrorCode)</dt><dd>Create a swapchain from a surface. Only one swapchain should be created per surface.</dd>
+<dt>next-frame : Proc [Swapchain] RenderView</dt><dd>Retrieves the next render view from the swapchain. Except for the first frame,
+<code>next-frame</code> must be called only after <code>present</code>. A typical frame sequence is
+<code>(next-frame sc)</code>, submit rendering commands, <code>(present sc)</code>, then repeat.</dd>
 
-<dt>destroy-swapchain : Proc [Swapchain] Unit</dt><dd>Destroy the swapchain associated with a surface. Necessary cleanup when the
-swapchain is no longer needed.</dd>
+<dt>resize-notify : Proc [Swapchain (Struct [.width U32] [.height U32])] Unit</dt><dd>Notifies the swapchain that its window has resized. Call this in response to a
+window resize event before acquiring a frame at the new size.</dd>
 
-<dt>next-frame : Proc [Swapchain] RenderView</dt><dd>Retrieve the next frame from the swapchain. Not that, with the exception of
-the first frame, next frame must be called only after <code>present</code> (below), i.e.
-you application will have <code>(next-fame sc)</code> &hellip;. <code>(present sc)</code> &hellip; <code>(next-fame
-  sc)</code> etc.</dd>
-
-<dt>resize-notify : Proc [Swapchain (Struct [.width U32] [.height U32])] Unit</dt><dd>When receiving a resize window event, the swapchain must be notified that the
-window has resized.</dd>
-
-<dt>present : Proc [Swapchain] Unit</dt><dd>After a command buffer which draws to the current frame (RenderView) has been
-submitted (see commands), even when the image has finished rendering, it will
-not be presented to the user. Instead, you must call <code>present</code> to display the
-image.</dd>
+<dt>present : Proc [Swapchain] Unit</dt><dd>Presents the most recently acquired swapchain image after the command buffer
+rendering into it has been submitted. Submission alone does not display the
+image to the user, but instead queues it for display.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org8044aa1" class="outline-2">
-<h2 id="org8044aa1">Memory</h2>
-<div class="outline-text-2" id="text-org8044aa1">
+<div id="outline-container-org023e4e7" class="outline-2">
+<h2 id="org023e4e7">Memory</h2>
+<div class="outline-text-2" id="text-org023e4e7">
 <p>
-These are functions for managing device memory, i.e. the memory of an attached
-device. These functions are intended to be called infrequently - client
+These are procedures for managing device memory, i.e. the memory of an attached
+device. These procedures are intended to be called infrequently - client
 applications are intended to create a small number of heaps, i.e. large chunks
 of reserved memory. These heaps then ought to sub-divided, distributing the
 memory as needed to variour resources. 
@@ -410,102 +442,310 @@ shared range will be NULL.
 </dl>
 </div>
 </div>
-<div id="outline-container-orgbf69a48" class="outline-2">
-<h2 id="orgbf69a48">Textures</h2>
-<div class="outline-text-2" id="text-orgbf69a48">
+<div id="outline-container-orgd978c25" class="outline-2">
+<h2 id="orgd978c25">Textures</h2>
+<div class="outline-text-2" id="text-orgd978c25">
 <dl class="org-dl">
-<dt>Format : Type</dt><dd></dd>
+<dt>Format : Type</dt><dd><p>
+An enum of texture and render-target formats. It includes sRGB and linear 8-,
+16-, and 32-bit formats, floating-point formats, depth/stencil formats,
+packed formats, and compressed formats.
+</p>
 
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">Format</span>
+  <span style="color: #feb193;">Enum</span> <span style="color: #cea2ca;">64</span>
+    <span style="color: #cea2ca;">:r8-srgb</span>
+    <span style="color: #cea2ca;">:rg8-srgb</span>
+    <span style="color: #cea2ca;">:rgba8-srgb</span>
+    <span style="color: #cea2ca;">:bgra8-srgb</span>
+    <span style="color: #cea2ca;">:rgba4-unorm</span>
+    <span style="color: #cea2ca;">:r5g5b5a1-unorm</span>
+    <span style="color: #cea2ca;">:r5g6b5-unorm</span>
+    <span style="color: #cea2ca;">:r8-unorm</span>
+    <span style="color: #cea2ca;">:rg8-unorm</span>
+    <span style="color: #cea2ca;">:rgba8-unorm</span>
+    <span style="color: #cea2ca;">:brga8-unorm</span>
+    <span style="color: #cea2ca;">:r16-unorm</span>
+    <span style="color: #cea2ca;">:rg16-unorm</span>
+    <span style="color: #cea2ca;">:rgba16-unorm</span>
+    <span style="color: #cea2ca;">:r8-uint</span>
+    <span style="color: #cea2ca;">:rg8-uint</span>
+    <span style="color: #cea2ca;">:rgba8-uint</span>
+    <span style="color: #cea2ca;">:brga8-uint</span>
+    <span style="color: #cea2ca;">:r16-uint</span>
+    <span style="color: #cea2ca;">:rg16-uint</span>
+    <span style="color: #cea2ca;">:rgba16-uint</span>
+    <span style="color: #cea2ca;">:r32-uint</span>
+    <span style="color: #cea2ca;">:rg32-uint</span>
+    <span style="color: #cea2ca;">:rgb32-uint</span>
+    <span style="color: #cea2ca;">:rgba32-uint</span>
+    <span style="color: #cea2ca;">:r16-float</span>
+    <span style="color: #cea2ca;">:rg16-float</span>
+    <span style="color: #cea2ca;">:rgba16-float</span>
+    <span style="color: #cea2ca;">:r32-float</span>
+    <span style="color: #cea2ca;">:rg32-float</span>
+    <span style="color: #cea2ca;">:rgb32-float</span>
+    <span style="color: #cea2ca;">:rgba32-float</span>
+    <span style="color: #cea2ca;">:rgb10</span>,a2-unorm
+    <span style="color: #cea2ca;">:rg11b10</span>,-float
+    <span style="color: #cea2ca;">:d16-unorm</span>
+    <span style="color: #cea2ca;">:d24-unorm-s8-uint</span>
+    <span style="color: #cea2ca;">:d32-float</span>
+    <span style="color: #cea2ca;">:s8-uint</span>
+    <span style="color: #cea2ca;">:d32-float-s8-uint</span>
+    <span style="color: #cea2ca;">:eac-rg</span>
+    <span style="color: #cea2ca;">:astc-4x4-srgb</span>
+    <span style="color: #cea2ca;">:astc-4x4-unorm</span>
+    <span style="color: #cea2ca;">:bc3-srgb</span>
+    <span style="color: #cea2ca;">:bc3-unorm</span>
+    <span style="color: #cea2ca;">:bc5-rg</span>
+    <span style="color: #cea2ca;">:bc6h-ufloat</span>
+    <span style="color: #cea2ca;">:bc6h-sfloat</span>
+    <span style="color: #cea2ca;">:bc7-srgb</span>
+    <span style="color: #cea2ca;">:bc7-unorm</span>)
+</code></pre>
+</div></dd>
 
-<dt>CompareOp : Type</dt><dd>Values: <code>:never</code>, <code>:&lt;</code>, <code>:=</code>, <code>:&lt;=</code>, <code>:&gt;</code>, <code>:!=</code>, <code>:&gt;=</code>, <code>:always</code></dd>
+<dt>CompareOp : Type</dt><dd>Values: <code>:never</code>, <code>:&lt;</code>, <code>:=</code>, <code>:&lt;=</code>, <code>:&gt;</code>, <code>:!=</code>, <code>:&gt;=</code>, <code>:always</code>.
+A comparison used for sampler depth comparisons and depth-stencil state.</dd>
 
-<dt>TextureShape : Type</dt><dd>Values: <code>:one-d</code>, <code>:two-d</code>, <code>:three-d</code>, <code>:cube</code>, <code>:two-d-array</code>, <code>:cube-array</code></dd>
+<dt>TextureShape : Type</dt><dd>Values: <code>:one-d</code>, <code>:two-d</code>, <code>:three-d</code>, <code>:cube</code>, <code>:two-d-array</code>, <code>:cube-array</code>.</dd>
 
-<dt>TextureUsage : Type</dt><dd>Flags:
+<dt>TextureUsage : Type</dt><dd>Usage flags describe how a texture may be used:
 <ul class="org-ul">
-<li><code>:sampled</code>: Texture can be sampled, i.e. read from.</li>
-<li><code>:storage</code>: Texture can be written to.</li>
-<li><code>:colour-attachment</code>: Texture can rendered to via draw, taking colour data from
-the rendered output.</li>
-<li><code>:depth-attachment</code>: Texture can rendered to via draw, taking depth data from
-the rendered output.</li>
-<li><code>:transfer-source</code>: Can copy data into texture as a bulk operation.</li>
-<li><code>:transfer-destination</code>: Can copy data out of a texture as a bulk operation.</li>
+<li><code>:sampled</code>: Texture can be read by a shader through a sampler.</li>
+<li><code>:storage</code>: Texture can be read or written by a shader in storage mode.</li>
+<li><code>:colour-attachment</code>: Texture can be a colour target of a render pass.</li>
+<li><code>:depth-stencil-attachment</code>: Texture can be a depth or stencil target.</li>
+<li><code>:transfer-source</code>: Data can be copied from the texture.</li>
+<li><code>:transfer-destination</code>: Data can be copied into the texture.</li>
 </ul></dd>
 
-<dt>Texture : Type</dt><dd>Opaque handle into a texture type</dd>
+<dt>Texture : Type</dt><dd>Opaque handle to a texture owned by a <code>TextureHeap</code>. A texture must be destroyed
+explicitly when it is no longer needed.</dd>
 
-<dt>TextureHeapOwner : Type</dt><dd>Opaque handle into internal information about a texture heap, needed by hedron
-to cleanup a texture heap.</dd>
+<dt>TextureHeapOwner : Type</dt><dd>Opaque handle to internal data used to manage and clean up a texture heap.</dd>
 
-<dt>TextureHeap : Type</dt><dd></dd>
+<dt>TextureHeap : Type</dt><dd><p>
+A block of device memory allocated for textures.
+</p>
 
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">TextureHeap</span> <span style="color: #feb193;">Struct</span>
+  [<span style="color: #cea2ca;">.owner</span> <span style="color: #eed891;">TextureHeapOwner</span>]
+  [<span style="color: #cea2ca;">.memsize</span> <span style="color: #eed891;">U64</span>])
+</code></pre>
+</div></dd>
 
-<dt>TextureDescription : Type</dt><dd></dd>
+<dt>TextureDescription : Type</dt><dd><p>
+Fully describes the dimensions, format, and usages of a texture.
+</p>
 
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">TextureDescription</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.shape</span> <span style="color: #eed891;">TextureShape</span>]
+    [<span style="color: #cea2ca;">.extent</span> <span style="color: #feb193;">Tile</span> [<span style="color: #cea2ca;">3</span>] <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.mip-levels</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.layer-count</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.format</span> <span style="color: #eed891;">Format</span>]
+    [<span style="color: #cea2ca;">.format-is-mutable</span> <span style="color: #eed891;">Bool</span>]
+    [<span style="color: #cea2ca;">.usage</span> <span style="color: #eed891;">TextureUsage</span>])
+</code></pre>
+</div>
 
-<dt>TextureCopyDescription : Type</dt><dd></dd>
+<ul class="org-ul">
+<li>shape : dimensionality of the texture.</li>
+<li>extent : width, height, and depth for the texture. Unused dimensions should
+normally be set to 1.</li>
+<li>mip-levels : number of mip levels.</li>
+<li>layer-count : number of array layers or physical slices.</li>
+<li>format : pixel or block format of the texture.</li>
+<li>format-is-mutable : whether the texture format may be reinterpreted while
+creating views.</li>
+<li>usage : combination of <code>TextureUsage</code> flags.</li>
+</ul></dd>
 
+<dt>TextureCopyDescription : Type</dt><dd><p>
+Describes a subresource range and memory layout for a texture copy.
+</p>
 
-<dt>TextureDescriptorType : Type</dt><dd></dd>
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">TextureCopyDescription</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.mip-level</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.base-slice</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.slice-count</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.offsed</span> <span style="color: #feb193;">Tile</span> [<span style="color: #cea2ca;">3</span>] <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.extent</span> <span style="color: #feb193;">Tile</span> [<span style="color: #cea2ca;">3</span>] <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.row-pitch-bytes</span> <span style="color: #eed891;">U64</span>]
+    [<span style="color: #cea2ca;">.slice-pitch-bytes</span> <span style="color: #eed891;">U64</span>])
+</code></pre>
+</div></dd>
 
+<dt>TextureDescriptorType : Type</dt><dd>Selects the kind of texture descriptor written by
+<code>write-texture-descriptor</code>. Values are <code>:sampled</code> and <code>:storage</code>.</dd>
 
-<dt>TextureAspect : Type</dt><dd></dd>
+<dt>TextureAspect : Type</dt><dd>Selects the view aspect. <code>:automatic</code> selects colour, or depth before stencil;
+<code>:colour</code>, <code>:depth</code>, and <code>:stencil</code> select an aspect explicitly.</dd>
 
+<dt>TextureDescriptorDescription : Type</dt><dd><p>
+Selects the format and subresources represented by a texture descriptor.
+<code>:none</code> for <code>format</code> inherits the texture format. A mip or layer count of zero
+selects all remaining mip levels or array layers.
+</p>
 
-<dt>TextureDescriptorDescription : Type</dt><dd></dd>
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">TextureDescriptorDescription</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.format</span> <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">Format</span>]
+    [<span style="color: #cea2ca;">.aspect</span> <span style="color: #eed891;">TextureAspect</span>]
+    [<span style="color: #cea2ca;">.base-mip</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.mip-count</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.base-layer</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.layer-count</span> <span style="color: #eed891;">U32</span>])
+</code></pre>
+</div></dd>
 
+<dt>AddressMode : Type</dt><dd>Controls what happens when texture coordinates fall outside \([0,1]\):
+<code>:repeat</code>, <code>:mirrored-repeat</code>, or <code>:clamp-to-edge</code>.</dd>
 
-<dt>AddressMode : Type</dt><dd></dd>
+<dt>Filter : Type</dt><dd>Texture magnification, minification, or mip filter. Values are <code>:nearest</code> and
+<code>:linear</code>.</dd>
 
+<dt>SamplerDescription : Type</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">SamplerDescription</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.min-filter</span> <span style="color: #eed891;">Filter</span>]
+    [<span style="color: #cea2ca;">.mag-filter</span> <span style="color: #eed891;">Filter</span>]
+    [<span style="color: #cea2ca;">.mip-filter</span> <span style="color: #eed891;">Filter</span>]
+    [<span style="color: #cea2ca;">.address-u</span> <span style="color: #eed891;">AddressMode</span>]
+    [<span style="color: #cea2ca;">.address-v</span> <span style="color: #eed891;">AddressMode</span>]
+    [<span style="color: #cea2ca;">.address-w</span> <span style="color: #eed891;">AddressMode</span>]
+    [<span style="color: #cea2ca;">.anisotropic</span> <span style="color: #eed891;">Bool</span>]
+    [<span style="color: #cea2ca;">.comparison</span> <span style="color: #eed891;">CompareOp</span>])
+</code></pre>
+</div></dd>
 
-<dt>Filter : Type</dt><dd></dd>
+<dt>RenderViewDescription : Type</dt><dd><p>
+Selects a texture subresource when creating a render view.
+</p>
 
-<dt>SamplerDescription : Type</dt><dd></dd>
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">RenderViewDescription</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.mip-level</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.slice</span> <span style="color: #eed891;">U32</span>])
+</code></pre>
+</div></dd>
 
-<dt>RenderViewDescription : Type</dt><dd></dd>
+<dt>create-texture-heap : Proc [U64] TextureHeap</dt><dd>Allocates a texture heap with room for the requested number of bytes.
+<code>texture-size-align</code> and <code>get-texture-heap-alignment</code> can be used to determine
+heap requirements.</dd>
 
+<dt>destroy-texture-heap : Proc [TextureHeap] Unit</dt><dd>Releases the texture heap and the resources it owns.</dd>
 
-<dt>create-texture-heap : Proc [U64] TextureHeap</dt><dd></dd>
+<dt>create-render-view : Proc [Texture RenderViewDescription] RenderView</dt><dd>Creates a renderable view of a texture subresource.</dd>
 
-<dt>destory-texture-heap : Proc [TextureHeap] Unit</dt><dd></dd>
+<dt>destroy-render-view : Proc [RenderView] Unit</dt><dd>Destroys a render view without destroying its underlying texture.</dd>
 
-<dt>create-render-view : Proc [Texture RenderViewDescription] RenderView</dt><dd></dd>
+<dt>texture-size-align : Proc [TextureDescription] (Struct [.size U64] [.align U64])</dt><dd>Returns the size and alignment required for a texture description.</dd>
 
-<dt>destroy-render_view : Proc [RenderView] Unit</dt><dd></dd>
+<dt>create-texture : Proc [TextureDescription TextureHeap U64] Texture</dt><dd>Creates a texture in a texture heap at the specified byte offset.</dd>
 
-<dt>texture-size-align : Proc [TextureDescription] (Struct [.size U64] [.align U64])</dt><dd></dd>
+<dt>destroy-texture : Proc [Texture] Unit</dt><dd>Destroys a texture. The backing texture heap is destroyed separately.</dd>
 
-<dt>create-texture : Proc [TextureDescription TextureHeap U64] Texture</dt><dd></dd>
+<dt>write-texture-descriptor : Proc [Address Texture TextureDescriptorType TextureDescriptorDescription] Unit</dt><dd>Writes a sampled or storage texture descriptor to a CPU address in a texture
+descriptor heap.</dd>
 
-<dt>destroy-texture : Proc [Texture] Unit</dt><dd></dd>
-
-<dt>write-texture-descriptor : Proc [Address Texture TextureDescriptorType TextureDescriptorDescription] Unit</dt><dd></dd>
-
-<dt>write-sampler-descriptor : Proc [Address SamplerDescription] Unit</dt><dd></dd>
+<dt>write-sampler-descriptor : Proc [Address SamplerDescription] Unit</dt><dd>Writes a sampler descriptor to a CPU address in a sampler descriptor heap.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org9edd5a8" class="outline-2">
-<h2 id="org9edd5a8">Pipeline</h2>
-<div class="outline-text-2" id="text-org9edd5a8">
+<div id="outline-container-orge40de85" class="outline-2">
+<h2 id="orge40de85">Pipeline</h2>
+<div class="outline-text-2" id="text-orge40de85">
 <dl class="org-dl">
-<dt>Cull : Type</dt><dd>The cull type is used to configure fa</dd>
+<dt>Cull : Type</dt><dd><p>
+Culling prevents a triangle from being rendered when it faces away from the
+camera or discards every face. Triangles have a front and back side based on
+the winding, or drawing order, of their three vertices.
+</p>
 
-<dt>BlendOp : Type</dt><dd></dd>
+<p>
+The values are <code>:counter-clockwise</code> (discard triangles with counter-clockwise
+winding), <code>:clockwise</code> (discard triangles with clockwise winding), <code>:all</code>
+(discard every triangle), and <code>:none</code> (do not discard faces).
+</p></dd>
 
-<dt>BlendFactor : Type</dt><dd></dd>
+<dt>BlendOp : Type</dt><dd>Selects how source and destination colour or alpha values are combined:
+<code>:+</code>, <code>:-</code>, <code>:reverse-</code>, <code>:min</code>, and <code>:max</code>.</dd>
 
-<dt>BlendComponentState : Type</dt><dd></dd>
+<dt>BlendFactor : Type</dt><dd>Selects a source or destination factor for blending:
+<code>:zero</code>, <code>:one</code>, <code>:source-colour</code>, <code>:dest-colour</code>, <code>:source-alpha</code>,
+<code>:dest-alpha</code>, <code>:one-minus-source-colour</code>, <code>:one-minus-dest-colour</code>,
+<code>:one-minus-source-alpha</code>, <code>:one-minus-test-alpha</code>, and <code>:alpha-saturate</code>.</dd>
 
-<dt>BlendState : Type</dt><dd></dd>
+<dt>BlendComponentState : Type</dt><dd><p>
+Controls one colour or alpha blend component.
+</p>
 
-<dt>ColourTarget : Type</dt><dd></dd>
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Struct</span>
+  [<span style="color: #cea2ca;">.source</span> <span style="color: #eed891;">Factor</span>]
+  [<span style="color: #cea2ca;">.destination</span> <span style="color: #eed891;">Factor</span>]
+  [<span style="color: #cea2ca;">.operation</span> <span style="color: #eed891;">BlendOp</span>])
+</code></pre>
+</div></dd>
 
-<dt>DepthBias : Type</dt><dd></dd>
+<dt>BlendState : Type</dt><dd><p>
+Separately configures colour and alpha blending.
+</p>
 
-<dt>RasterDescription : Type</dt><dd><div class="org-src-container">
-<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">RasterDescription</span> <span style="color: #feb193;">Struct</span> 
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Struct</span>
+  [<span style="color: #cea2ca;">.colour</span> <span style="color: #eed891;">BlendComponentState</span>]
+  [<span style="color: #cea2ca;">.alpha</span> <span style="color: #eed891;">BlendComponentState</span>])
+</code></pre>
+</div></dd>
+
+<dt>ColourTarget : Type</dt><dd><p>
+Describes a render-pass colour attachment target.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">ColourTarget</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.format</span> <span style="color: #eed891;">Format</span>]
+    [<span style="color: #cea2ca;">.blend</span> <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">BlendState</span>]
+    [<span style="color: #cea2ca;">.write-mask</span> <span style="color: #eed891;">U8</span>])
+</code></pre>
+</div>
+
+<p>
+<code>write-mask</code> selects which RGBA components may be written. It is stored as a
+bit mask: bit 0 writes red, bit 1 green, bit 2 blue, and bit 3 alpha.
+</p></dd>
+
+<dt>DepthBias : Type</dt><dd><p>
+Adjusts the depth value produced by a rasterized fragment.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">DepthBias</span> <span style="color: #feb193;">Struct</span>
+  [<span style="color: #cea2ca;">.constant</span> <span style="color: #eed891;">F32</span>]
+  [<span style="color: #cea2ca;">.clamp</span> <span style="color: #eed891;">F32</span>]
+  [<span style="color: #cea2ca;">.slope</span> <span style="color: #eed891;">F32</span>])
+</code></pre>
+</div></dd>
+
+<dt>RasterDescription : Type</dt><dd><p>
+Configures the fixed-function raster stage for a graphics pipeline.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">RasterDescription</span> <span style="color: #feb193;">Struct</span>
   [<span style="color: #cea2ca;">.cull</span> <span style="color: #eed891;">Cull</span>]
   [<span style="color: #cea2ca;">.depth-format</span> <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">Format</span>]
   [<span style="color: #cea2ca;">.depth-bias</span> <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">DepthBias</span>]
@@ -514,153 +754,327 @@ to cleanup a texture heap.</dd>
 </code></pre>
 </div>
 
-<p>
-Explanation of fields
-</p>
 <ul class="org-ul">
-<li>cull : determines which face winding type (from the perspective of the
-camera) is culled. Usually either clorkwise or counter-clockwise. See the
-<code>Cull</code> types for more detail.</li>
+<li>cull : controls triangle face culling. Culling avoids shading and storing
+triangles that do not need to be visible. <code>:counter-clockwise</code> removes faces
+whose vertices appear counter-clockwise from the camera, <code>:clockwise</code> removes
+faces whose vertices appear clockwise, <code>:all</code> removes every face, and
+<code>:none</code> leaves both sides drawable. See <code>Cull</code> above for the value names.</li>
+<li>depth-format : enables a depth attachment using the selected <code>Format</code>. Depth
+stores the distance from the camera for each rendered pixel. It lets the
+rasterizer keep the closest fragment, so an object in front is not
+overwritten by an object farther away. <code>:none</code> disables the depth attachment.</li>
+<li>depth-bias : offsets the depth value written by rasterized fragments. This
+is useful for reducing z-fighting, where overlapping surfaces have depth
+values so close that they repeatedly alternate. <code>:none</code> disables biasing.</li>
+<li>stencil-format : enables stencil output using the selected <code>Format</code>. A
+stencil buffer stores an integer mask, usually one byte per pixel, that can
+restrict or identify later drawing. It is commonly used for outlines, portals,
+decals, and masks. <code>:none</code> disables stencil output.</li>
+<li>colour-targets : describes each output image used for final pixel colour.
+Each <code>ColourTarget</code> provides a pixel format, optional blending, and a
+write-mask that chooses the RGBA components to modify. The number and format
+of targets must match the attachments supplied to the render pass.</li>
 </ul></dd>
 
-<dt>Pipeline : Type</dt><dd>Opaque handle over a GPU pipeline. This is used both for compute pipelines and
-raster pipelines.</dd>
+<dt>Pipeline : Type</dt><dd>Opaque handle to a graphics or compute pipeline. When constructing a command buffer, 
+use <code>set-pipeline</code> to activate the pipeline, making it the default for subsequent like
+draw or dispatch.</dd>
 
-<dt>create-compute-pipeline : Proc [(Slice U32)] Pipeline)</dt><dd></dd>
+<dt>create-compute-pipeline : Proc [(Slice U32)] Pipeline</dt><dd>Creates a pipeline from SPIR-V compute shader words.</dd>
 
+<dt>FirstStageIR : Type</dt><dd>Selects the type of the first graphics stage. <code>:vertex-ir</code> provides a normal
+vertex shader; <code>:meshlet-ir</code> provides mesh-shader IR.</dd>
 
-<dt>FirstStageIR : Type</dt><dd></dd>
+<dt>create-graphics-pipeline : Proc [(Enum 64 [:vertex-ir (Slice U32)] [:meshlet-ir (Slice U32)]) (Slice U32) RasterDescription] Pipeline</dt><dd>Creates a graphics pipeline. The first argument is a tagged enum containing
+vertex or meshlet IR, the second argument is fragment/pixel shader IR, and the
+third argument is the raster description.</dd>
 
-<dt>create-graphics-pipeline : Proc [(Enum 64 [:vertex-ir (Slice U32)] [:meshlet-ir (Slice U32)]) (Slice U32) RasterDescription] Pipeline</dt><dd></dd>
+<dt>destroy-pipeline : Proc [Pipeline] Unit</dt><dd>Destroys a graphics or compute pipeline and releases its resources.</dd>
 
-
-<dt>destroy-pipeline : Proc [Pipeline] Unit</dt><dd>Destory either a compute or raster pipeline. Necessary cleanup once they are
-no longer needed.</dd>
-
-<dt>Semaphore : Type</dt><dd>A semaphore is a primitive used for GPU-CPU synchronization. Semaphores in
+<dt>Semaphore : Type</dt><dd><p>
+A semaphore is a primitive used for GPU-CPU synchronization. Semaphores in
 Hedron are timeline semaphores, meaning that they are associated with an
-unsigned interger. This integer is only allowed to increase. To signal the
-semaphore, the GPU increments it to a specific value, and to wait on the
-semaphore, the CPU waits for it to reach a specific value.</dd>
+unsigned integer timeline value. This integer is only allowed to increase.
+</p>
+
+<p>
+To signal the semaphore, the GPU increments it to a specific value. Hedron's
+submit operation completes work on the GPU and then signals the semaphore when
+the supplied commands are complete. To wait on the semaphore, the CPU calls
+<code>wait-semaphore</code> and blocks until the semaphore reaches at least the requested
+value.
+</p>
+
+<p>
+Timeline semaphores allow one semaphore to represent multiple completion
+points. A caller may wait for value 10 while later work signals value 20, as
+opposed to replacing or resetting a single binary signal.
+</p></dd>
 
 <dt>create-semaphore : Proc [U64] Semaphore</dt><dd>Create a new semaphore for use with the <code>current-device</code>. The argument is the
 initial value of the semaphore.</dd>
 
-<dt>wait-semaphore : Proc [Semaphore U64] Unit</dt><dd>The host (CPU) will until the provided semaphore's internal value reaches the
-provided value.</dd>
+<dt>wait-semaphore : Proc [Semaphore U64] Unit</dt><dd>The host (CPU) waits until the provided semaphore's internal value reaches the
+provided value. If the semaphore is already at or beyond that value, this
+function does not block.</dd>
 
-<dt>destroy-semaphore : Proc [Semaphore] Unit</dt><dd>Cleanup. Indicates to hedron that any resources allocated to this semaphore
-can be freed up and reused.</dd>
+<dt>destroy-semaphore : Proc [Semaphore] Unit</dt><dd>Cleanup. Indicates to Hedron that resources allocated to this semaphore can be
+freed and reused. The semaphore must no longer be used after it is destroyed.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org2cdfc5f" class="outline-2">
-<h2 id="org2cdfc5f">Commands</h2>
-<div class="outline-text-2" id="text-org2cdfc5f">
+<div id="outline-container-org5e1fac8" class="outline-2">
+<h2 id="org5e1fac8">Commands</h2>
+<div class="outline-text-2" id="text-org5e1fac8">
 <dl class="org-dl">
-<dt>CommandBuffer : Type</dt><dd>A command buffer represents a list of commands that will get executed on the
-CPU. All functions which add a command to this command buffer do very little
-when executed, instead simply appending them to the list. It is only at the
-point that submit-commands is called are these sent to the GPU for execution.</dd>
+<dt>CommandBuffer : Type</dt><dd>Represents a list of commands recorded for a device. Recording functions append
+commands and perform little work immediately; <code>submit-commands</code> sends all
+recorded commands to the GPU for execution.</dd>
 
-<dt>start-recording : (Proc [] CommandBuffer)</dt><dd>Creates a new command-buffer for the <code>current-device</code>.</dd>
+<dt>start-recording : (Proc [] CommandBuffer)</dt><dd>Creates and begins recording a command buffer on <code>current-device</code>.</dd>
 
-<dt>submit-commands : (Proc [(Slice CommandBuffer) Semaphore U64] Unit)</dt><dd>Submits a list of command buffers to the <code>current-device</code>. Once the commands
-in all buffers are complete, the GPU will signal the provided semaphore by
-setting it to the provided value, if doing so would increment the semaphore's value.</dd>
+<dt>submit-commands : (Proc [(Slice CommandBuffer) Semaphore U64] Unit)</dt><dd>Submits command buffers to <code>current-device</code>. After every command in the buffers
+completes, Hedron signals the supplied semaphore to the supplied timeline
+value, provided that it would increase the semaphore value.</dd>
 
 <dt>Stage : Type</dt><dd><p>
-When submitting commands to a command buffer, 
+Identifies pipeline stages and barrier scopes:
+<code>:indirect</code>, <code>:index-input</code>, <code>:vertex</code>, <code>:task</code>, <code>:mesh</code>,
+<code>:depth-stencil-tests</code>, <code>:fragment</code>, <code>:colour-output</code>, <code>:compute</code>,
+<code>:transfer</code>, <code>:host</code>, and <code>:all</code>.
 </p>
+
 <div class="org-src-container">
 <pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">Stage</span> <span style="color: #eed891;">Flags</span>
-       <span style="color: #cea2ca;">:indirect</span>
-       <span style="color: #cea2ca;">:index-input</span>
-       <span style="color: #cea2ca;">:vertex</span>
-       <span style="color: #cea2ca;">:task</span>
-       <span style="color: #cea2ca;">:mesh</span>
-       <span style="color: #cea2ca;">:depth-stencil-tests</span>
-       <span style="color: #cea2ca;">:fragment</span>
-       <span style="color: #cea2ca;">:colour-output</span>
-       <span style="color: #cea2ca;">:compute</span>
-       <span style="color: #cea2ca;">:transfer</span>
-       <span style="color: #cea2ca;">:host</span>
-       :<span style="color: #c86d6d;">all</span>)
+  <span style="color: #cea2ca;">:indirect</span>
+  <span style="color: #cea2ca;">:index-input</span>
+  <span style="color: #cea2ca;">:vertex</span>
+  <span style="color: #cea2ca;">:task</span>
+  <span style="color: #cea2ca;">:mesh</span>
+  <span style="color: #cea2ca;">:depth-stencil-tests</span>
+  <span style="color: #cea2ca;">:fragment</span>
+  <span style="color: #cea2ca;">:colour-output</span>
+  <span style="color: #cea2ca;">:compute</span>
+  <span style="color: #cea2ca;">:transfer</span>
+  <span style="color: #cea2ca;">:host</span>
+  :<span style="color: #c86d6d;">all</span>)
 </code></pre>
 </div></dd>
 
-<dt>Access : Type</dt><dd></dd>
+<dt>Access : Type</dt><dd><p>
+Describes which resource access a barrier synchronizes:
+</p>
 
-<dt>LoadOp : Type</dt><dd></dd>
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">Access</span> <span style="color: #eed891;">Flags</span>
+  <span style="color: #cea2ca;">:transfer-read</span>
+  <span style="color: #cea2ca;">:transfer-write</span>
+  <span style="color: #cea2ca;">:shader-read</span>
+  <span style="color: #cea2ca;">:shader-write</span>
+  <span style="color: #cea2ca;">:colour-read</span>
+  <span style="color: #cea2ca;">:colour-write</span>
+  <span style="color: #cea2ca;">:depth-stencil-read</span>
+  <span style="color: #cea2ca;">:depth-stencil-write</span>
+  <span style="color: #cea2ca;">:indirect-read</span>
+  <span style="color: #cea2ca;">:index-read</span>
+  <span style="color: #cea2ca;">:host-read</span>
+  <span style="color: #cea2ca;">:descriptor-read</span>)
+</code></pre>
+</div></dd>
 
-<dt>StoreOp : Type</dt><dd></dd>
+<dt>LoadOp : Type</dt><dd>Selects the initial contents of an attachment when a render pass starts:
+<code>:load</code> preserves contents, <code>:clear</code> initializes them with <code>clear</code>, and
+<code>:discard</code> does not initialize the contents.</dd>
 
-<dt>ColourAttachment : Type</dt><dd></dd>
+<dt>StoreOp : Type</dt><dd>Selects whether attachment contents are retained after a render pass:
+<code>:store</code> preserves them and <code>:discard</code> discards them.</dd>
 
-<dt>DepthAttachment : Type</dt><dd></dd>
+<dt>ColourAttachment : Type</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">ColourAttachment</span> <span style="color: #feb193;">Struct</span>
+  [<span style="color: #cea2ca;">.view</span> <span style="color: #eed891;">RenderView</span>]
+  [<span style="color: #cea2ca;">.load</span> <span style="color: #eed891;">LoadOp</span>]
+  [<span style="color: #cea2ca;">.store</span> <span style="color: #eed891;">StoreOp</span>]
+  [<span style="color: #cea2ca;">.clear</span> <span style="color: #feb193;">Tile</span> [<span style="color: #cea2ca;">4</span>] <span style="color: #eed891;">F32</span>])
+</code></pre>
+</div></dd>
 
-<dt>StencilAttachment : Type</dt><dd></dd>
+<dt>DepthAttachment : Type</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">DepthAttachment</span> <span style="color: #feb193;">Struct</span>
+  [<span style="color: #cea2ca;">.view</span> <span style="color: #eed891;">RenderView</span>]
+  [<span style="color: #cea2ca;">.load</span> <span style="color: #eed891;">LoadOp</span>]
+  [<span style="color: #cea2ca;">.store</span> <span style="color: #eed891;">StoreOp</span>]
+  [<span style="color: #cea2ca;">.clear</span> <span style="color: #eed891;">F32</span>])
+</code></pre>
+</div></dd>
 
-<dt>RenderDescription : Type</dt><dd><div class="org-src-container">
-<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">RenderDescription</span> <span style="color: #feb193;">Struct</span> 
+<dt>StencilAttachment : Type</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">StencilAttachment</span> <span style="color: #feb193;">Struct</span>
+  [<span style="color: #cea2ca;">.view</span> <span style="color: #eed891;">RenderView</span>]
+  [<span style="color: #cea2ca;">.load</span> <span style="color: #eed891;">LoadOp</span>]
+  [<span style="color: #cea2ca;">.store</span> <span style="color: #eed891;">StoreOp</span>]
+  [<span style="color: #cea2ca;">.clear</span> <span style="color: #eed891;">U8</span>])
+</code></pre>
+</div></dd>
+
+<dt>RenderDescription : Type</dt><dd><p>
+Describes attachments and load/store operations for a render pass.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">RenderDescription</span> <span style="color: #feb193;">Struct</span>
   [<span style="color: #cea2ca;">.colours</span> <span style="color: #eed891;">Slice</span> <span style="color: #eed891;">ColourAttachment</span>]
   [<span style="color: #cea2ca;">.depth</span> <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">DepthAttachment</span>]
   [<span style="color: #cea2ca;">.stencil</span> <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">StencilAttachment</span>])
 </code></pre>
 </div></dd>
-<dt>IndexType : Type</dt><dd></dd>
 
+<dt>IndexType : Type</dt><dd>Selects 16-bit or 32-bit indices: <code>:u16</code> or <code>:u32</code>.</dd>
 
-<dt>barrier : (Proc [CommandBuffer Stage Access Stage Access] Unit)</dt><dd></dd>
+<dt>barrier : (Proc [CommandBuffer Stage Access Stage Access] Unit)</dt><dd>Inserts a dependency between pipeline stages and resource accesses. The first
+pair describes the preceding stage/access and the second pair describes the
+following stage/access.</dd>
 
-<dt>set-pipeline : (Proc [CommandBuffer Pipeline] Unit)</dt><dd></dd>
+<dt>set-pipeline : (Proc [CommandBuffer Pipeline] Unit)</dt><dd>Sets the pipeline used by subsequent dispatch or draw commands.</dd>
 
-<dt>set-sampler-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit)</dt><dd></dd>
+<dt>set-sampler-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit)</dt><dd>Sets the sampler descriptor heap for subsequent shader commands.</dd>
 
-<dt>set-texture-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit)</dt><dd></dd>
+<dt>set-texture-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit)</dt><dd>Sets the texture descriptor heap for subsequent shader commands.</dd>
 
-<dt>start-render-pass : (Proc [CommandBuffer RenderDescription] Unit)</dt><dd></dd>
+<dt>start-render-pass : (Proc [CommandBuffer RenderDescription] Unit)</dt><dd>Begins a render pass using the supplied attachments.</dd>
 
-<dt>end-render-pass : (Proc [CommandBuffer] Unit)</dt><dd></dd>
+<dt>end-render-pass : (Proc [CommandBuffer] Unit)</dt><dd>Ends the active render pass.</dd>
 
-<dt>copy-memory : (Proc [CommandBuffer DeviceRange DeviceRange] Unit)</dt><dd></dd>
+<dt>copy-memory : (Proc [CommandBuffer DeviceRange DeviceRange] Unit)</dt><dd>Copies bytes from one device range to another.</dd>
 
-<dt>copy-memory-to-texture : (Proc [CommandBuffer DeviceRange Texture TextureCopyDescription] Unit)</dt><dd></dd>
+<dt>copy-memory-to-texture : (Proc [CommandBuffer DeviceRange Texture TextureCopyDescription] Unit)</dt><dd>Copies a device-memory range into a texture subresource using the copy
+description.</dd>
 
-<dt>copy-texture-to-memory : (Proc [CommandBuffer Texture DeviceRange TextureCopyDescription] Unit)</dt><dd></dd>
+<dt>copy-texture-to-memory : (Proc [CommandBuffer Texture DeviceRange TextureCopyDescription] Unit)</dt><dd>Copies a texture subresource into a device-memory range using the copy
+description.</dd>
 
-<dt>dispatch : (All [A] Proc [CommandBuffer A (Tile [3] U32)] Unit)</dt><dd></dd>
+<dt>dispatch : (All [A] Proc [CommandBuffer A (Tile [3] U32)] Unit)</dt><dd><p>
+Appends a compute dispatch to <code>buffer</code>. Dispatches are divided into
+three-dimensional groups of work, as counted by <code>group-count</code>. The GPU executes
+the active compute pipeline once for each workgroup in the dispatch.
+</p>
 
-<dt>dispatch-indirect : (All [A] Proc [CommandBuffer A DeviceRange] Unit)</dt><dd></dd>
-
-<dt>draw : (All [A] Proc [CommandBuffer A U32 U32 U32 U32] Unit)</dt><dd>Using the current pipeline and render-pass, both of which must have been set
-with <code>set-pipeline</code> and <code>set-render-pass</code>, respectively. The parameters are:
+<p>
+The parameters are:
+</p>
 <ul class="org-ul">
-<li>buffer : CommandBuffer - The command buffer this draw call is appended to</li>
-<li>args : A - The argument provided as push constants to the vertex and
-fragment shaders. Note that it is expected that the layout of A and the
-layout of the push constants match.</li>
-<li>nvertices : U64 - The number vertices to draw.</li>
-<li>ninstances : U64 - The number of instances to draw</li>
-<li>vertex-start : U64 - The index of the first vertex. For instance, if
-nvertices is 3 and vertex-start is 0, then in the shaders, gl_vertexIndex
-will be either 0, 1, or 2. If nvertices i 3 and vertex-start is 3, then it
-will range over 3, 4 and 5 instead.</li>
-<li>instance-start : Same as vertex-start, but for the instance.</li>
+<li>buffer : The command buffer that receives the dispatch command.</li>
+<li>args : A - Push data supplied to the compute shader. It is expected that the
+layout of <code>A</code> matches the layout of the shader's push constants.</li>
+<li>group-count : A three-dimensional tile of unsigned 32-bit integers giving
+the number of workgroups along the X, Y, and Z axes. Individual shader
+invocations can obtain their workgroup position and local position in the
+shader.</li>
 </ul></dd>
 
-<dt>draw-indexed : (All [A] Proc [CommandBuffer A DeviceRange IndexType U32 U32 U32 U32 U32] Unit)</dt><dd></dd>
+<dt>dispatch-indirect : (All [A] Proc [CommandBuffer A DeviceRange] Unit)</dt><dd><p>
+Appends a compute dispatch whose workgroup counts are read from <code>arguments</code> at
+execution time. This lets GPU-produced or previously stored data control the
+dispatch size without transferring the arguments back to the CPU.
+</p>
 
-<dt>draw-indirect : (All [A] Proc [CommandBuffer A DeviceRange U32 U32] Unit)</dt><dd></dd>
+<p>
+The parameters are:
+</p>
+<ul class="org-ul">
+<li>buffer : The command buffer that receives the indirect dispatch command.</li>
+<li>args : A - Push data supplied to the compute shader. It is expected that the
+layout of <code>A</code> matches the layout of the shader's push constants.</li>
+<li>arguments : A <code>DeviceRange</code> containing three <code>U32</code> values, in X, Y, Z order,
+giving the number of workgroups along each axis.</li>
+</ul></dd>
 
-<dt>draw-indexed-indirect : (All [A] Proc [CommandBuffer A DeviceRange IndexType DeviceRange U32 U32] Unit)</dt><dd></dd>
+<dt>draw : (All [A] Proc [CommandBuffer A U32 U32 U32 U32] Unit)</dt><dd>Using the current pipeline and render pass, both of which must have been set
+with <code>set-pipeline</code> and <code>start-render-pass</code> respectively, appends a non-indexed
+draw to <code>buffer</code>. The parameters are:
+<ul class="org-ul">
+<li>buffer : The command buffer that receives the draw command.</li>
+<li>args : A - The argument supplied as push constants to the vertex and fragment
+shaders. It is expected that the layout of <code>A</code> matches the layout of the
+shaders' push constants.</li>
+<li>nvertices : The number of vertices to draw.</li>
+<li>ninstances : The number of instances to draw. Each instance is a separate
+copy of the same geometry, with <code>gl_InstanceIndex</code> available to distinguish
+it in the shader.</li>
+<li>vertex-start : The index of the first vertex. For example, if <code>nvertices</code> is
+3 and <code>vertex-start</code> is 0, <code>gl_VertexIndex</code> will be 0, 1, and 2. If
+<code>vertex-start</code> is 3, it will range over 3, 4, and 5 instead.</li>
+<li>instance-start : The starting instance index, with the same offset behaviour
+as <code>vertex-start</code> for instances. The first instance is <code>instance-start</code> and
+subsequent instances use consecutive indices.</li>
+</ul></dd>
+
+<dt>draw-indexed : (All [A] Proc [CommandBuffer A DeviceRange IndexType U32 U32 U32 U32 U32] Unit)</dt><dd>Appends an indexed draw to <code>buffer</code>. Indexed drawing reads vertex indices from
+<code>indices</code>, allowing multiple vertices to share or reuse vertex data. The
+command uses the current pipeline and active render pass set by
+<code>set-pipeline</code> and <code>start-render-pass</code>. The parameters are:
+<ul class="org-ul">
+<li>buffer : The command buffer that receives the draw command.</li>
+<li>args : A - Push constants supplied to the vertex and fragment shaders.
+Its layout is expected to match that of the shaders' push constants.</li>
+<li>indices : The <code>DeviceRange</code> containing the index buffer. Its bytes must be
+interpreted according to <code>index-type</code>.</li>
+<li>index-type : <code>:u16</code> or <code>:u32</code>, selecting the size of each index.</li>
+<li>nindices : The number of indices to process.</li>
+<li>ninstances : The number of copies of the indexed geometry to draw.</li>
+<li>first-index : The offset from the start of the index buffer at which drawing
+begins, measured in indices rather than bytes.</li>
+<li>vertex-offset : A value added to every index read from the index buffer to
+obtain the vertex index. This allows separate sections of vertex data to be
+used with the same index buffer.</li>
+<li>first-instance : The instance index assigned to the first instance.</li>
+</ul></dd>
+
+<dt>draw-indirect : (All [A] Proc [CommandBuffer A DeviceRange U32 U32] Unit)</dt><dd><p>
+Appends one or more non-indexed draws whose parameters are read from
+<code>arguments</code>. Indirect drawing allows the GPU or previously prepared device data
+to choose draw counts and offsets without copying them to the CPU.
+</p>
+
+<p>
+The parameters are:
+</p>
+<ul class="org-ul">
+<li>buffer : The command buffer that receives the indirect draw commands.</li>
+<li>args : A - Push constants supplied to the vertex and fragment shaders.</li>
+<li>arguments : A <code>DeviceRange</code> containing the indirect draw parameter records.</li>
+<li>draw-count : The number of draw records to execute.</li>
+<li>stride : The byte distance between consecutive draw records in <code>arguments</code>.
+The stride must be large enough to contain one record and may include extra
+padding.</li>
+</ul></dd>
+
+<dt>draw-indexed-indirect : (All [A] Proc [CommandBuffer A DeviceRange IndexType DeviceRange U32 U32] Unit)</dt><dd><p>
+Appends one or more indexed draws whose parameters are read from <code>arguments</code>.
+The index buffer is supplied separately, while the indirect records specify
+index counts and instance/vertex offsets for each draw.
+</p>
+
+<p>
+The parameters are:
+</p>
+<ul class="org-ul">
+<li>buffer : The command buffer that receives the indirect indexed draw commands.</li>
+<li>args : A - Push constants supplied to the vertex and fragment shaders.</li>
+<li>indices : The <code>DeviceRange</code> containing the index buffer.</li>
+<li>index-type : <code>:u16</code> or <code>:u32</code>, selecting the size of each index.</li>
+<li>arguments : A <code>DeviceRange</code> containing one or more indirect indexed-draw
+parameter records.</li>
+<li>draw-count : The number of draw records to execute.</li>
+<li>stride : The byte distance between consecutive records in <code>arguments</code>.</li>
+</ul></dd>
 </dl>
 </div>
 </div>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-12-01 Tue 14:10</p>
+<p class="date">Created: 2026-12-01 Tue 16:24</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>
