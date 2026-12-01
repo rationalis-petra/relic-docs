@@ -1,0 +1,943 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-11-30 Mon 21:26 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Platform.Network</title>
+<meta name="author" content="Connor Fynn Redfern" />
+<meta name="generator" content="Org Mode" />
+<style type="text/css">
+  #content { max-width: 60em; margin: auto; }
+  .title  { text-align: center;
+             margin-bottom: .2em; }
+  .subtitle { text-align: center;
+              font-size: medium;
+              font-weight: bold;
+              margin-top:0; }
+  .todo   { font-family: monospace; color: red; }
+  .done   { font-family: monospace; color: green; }
+  .priority { font-family: monospace; color: orange; }
+  .tag    { background-color: #eee; font-family: monospace;
+            padding: 2px; font-size: 80%; font-weight: normal; }
+  .timestamp { color: #bebebe; }
+  .timestamp-kwd { color: #5f9ea0; }
+  .org-right  { margin-left: auto; margin-right: 0px;  text-align: right; }
+  .org-left   { margin-left: 0px;  margin-right: auto; text-align: left; }
+  .org-center { margin-left: auto; margin-right: auto; text-align: center; }
+  .underline { text-decoration: underline; }
+  #postamble p, #preamble p { font-size: 90%; margin: .2em; }
+  p.verse { margin-left: 3%; }
+  pre {
+    border: 1px solid #e6e6e6;
+    border-radius: 3px;
+    background-color: #f2f2f2;
+    padding: 8pt;
+    font-family: monospace;
+    overflow: auto;
+    margin: 1.2em;
+  }
+  pre.src {
+    position: relative;
+    overflow: auto;
+  }
+  pre.src:before {
+    display: none;
+    position: absolute;
+    top: -8px;
+    right: 12px;
+    padding: 3px;
+    color: #555;
+    background-color: #f2f2f299;
+  }
+  pre.src:hover:before { display: inline; margin-top: 14px;}
+  /* Languages per Org manual */
+  pre.src-asymptote:before { content: 'Asymptote'; }
+  pre.src-awk:before { content: 'Awk'; }
+  pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
+  pre.src-C:before { content: 'C'; }
+  /* pre.src-C++ doesn't work in CSS */
+  pre.src-clojure:before { content: 'Clojure'; }
+  pre.src-css:before { content: 'CSS'; }
+  pre.src-D:before { content: 'D'; }
+  pre.src-ditaa:before { content: 'ditaa'; }
+  pre.src-dot:before { content: 'Graphviz'; }
+  pre.src-calc:before { content: 'Emacs Calc'; }
+  pre.src-emacs-lisp:before { content: 'Emacs Lisp'; }
+  pre.src-fortran:before { content: 'Fortran'; }
+  pre.src-gnuplot:before { content: 'gnuplot'; }
+  pre.src-haskell:before { content: 'Haskell'; }
+  pre.src-hledger:before { content: 'hledger'; }
+  pre.src-java:before { content: 'Java'; }
+  pre.src-js:before { content: 'JavaScript'; }
+  pre.src-latex:before { content: 'LaTeX'; }
+  pre.src-ledger:before { content: 'Ledger'; }
+  pre.src-lisp:before { content: 'Lisp'; }
+  pre.src-lilypond:before { content: 'Lilypond'; }
+  pre.src-lua:before { content: 'Lua'; }
+  pre.src-matlab:before { content: 'MATLAB'; }
+  pre.src-mscgen:before { content: 'Mscgen'; }
+  pre.src-ocaml:before { content: 'Objective Caml'; }
+  pre.src-octave:before { content: 'Octave'; }
+  pre.src-org:before { content: 'Org mode'; }
+  pre.src-oz:before { content: 'OZ'; }
+  pre.src-plantuml:before { content: 'Plantuml'; }
+  pre.src-processing:before { content: 'Processing.js'; }
+  pre.src-python:before { content: 'Python'; }
+  pre.src-R:before { content: 'R'; }
+  pre.src-ruby:before { content: 'Ruby'; }
+  pre.src-sass:before { content: 'Sass'; }
+  pre.src-scheme:before { content: 'Scheme'; }
+  pre.src-screen:before { content: 'Gnu Screen'; }
+  pre.src-sed:before { content: 'Sed'; }
+  pre.src-sh:before { content: 'shell'; }
+  pre.src-sql:before { content: 'SQL'; }
+  pre.src-sqlite:before { content: 'SQLite'; }
+  /* additional languages in org.el's org-babel-load-languages alist */
+  pre.src-forth:before { content: 'Forth'; }
+  pre.src-io:before { content: 'IO'; }
+  pre.src-J:before { content: 'J'; }
+  pre.src-makefile:before { content: 'Makefile'; }
+  pre.src-maxima:before { content: 'Maxima'; }
+  pre.src-perl:before { content: 'Perl'; }
+  pre.src-picolisp:before { content: 'Pico Lisp'; }
+  pre.src-scala:before { content: 'Scala'; }
+  pre.src-shell:before { content: 'Shell Script'; }
+  pre.src-ebnf2ps:before { content: 'ebfn2ps'; }
+  /* additional language identifiers per "defun org-babel-execute"
+       in ob-*.el */
+  pre.src-cpp:before  { content: 'C++'; }
+  pre.src-abc:before  { content: 'ABC'; }
+  pre.src-coq:before  { content: 'Coq'; }
+  pre.src-groovy:before  { content: 'Groovy'; }
+  /* additional language identifiers from org-babel-shell-names in
+     ob-shell.el: ob-shell is the only babel language using a lambda to put
+     the execution function name together. */
+  pre.src-bash:before  { content: 'bash'; }
+  pre.src-csh:before  { content: 'csh'; }
+  pre.src-ash:before  { content: 'ash'; }
+  pre.src-dash:before  { content: 'dash'; }
+  pre.src-ksh:before  { content: 'ksh'; }
+  pre.src-mksh:before  { content: 'mksh'; }
+  pre.src-posh:before  { content: 'posh'; }
+  /* Additional Emacs modes also supported by the LaTeX listings package */
+  pre.src-ada:before { content: 'Ada'; }
+  pre.src-asm:before { content: 'Assembler'; }
+  pre.src-caml:before { content: 'Caml'; }
+  pre.src-delphi:before { content: 'Delphi'; }
+  pre.src-html:before { content: 'HTML'; }
+  pre.src-idl:before { content: 'IDL'; }
+  pre.src-mercury:before { content: 'Mercury'; }
+  pre.src-metapost:before { content: 'MetaPost'; }
+  pre.src-modula-2:before { content: 'Modula-2'; }
+  pre.src-pascal:before { content: 'Pascal'; }
+  pre.src-ps:before { content: 'PostScript'; }
+  pre.src-prolog:before { content: 'Prolog'; }
+  pre.src-simula:before { content: 'Simula'; }
+  pre.src-tcl:before { content: 'tcl'; }
+  pre.src-tex:before { content: 'TeX'; }
+  pre.src-plain-tex:before { content: 'Plain TeX'; }
+  pre.src-verilog:before { content: 'Verilog'; }
+  pre.src-vhdl:before { content: 'VHDL'; }
+  pre.src-xml:before { content: 'XML'; }
+  pre.src-nxml:before { content: 'XML'; }
+  /* add a generic configuration mode; LaTeX export needs an additional
+     (add-to-list 'org-latex-listings-langs '(conf " ")) in .emacs */
+  pre.src-conf:before { content: 'Configuration File'; }
+
+  table { border-collapse:collapse; }
+  caption.t-above { caption-side: top; }
+  caption.t-bottom { caption-side: bottom; }
+  td, th { vertical-align:top;  }
+  th.org-right  { text-align: center;  }
+  th.org-left   { text-align: center;   }
+  th.org-center { text-align: center; }
+  td.org-right  { text-align: right;  }
+  td.org-left   { text-align: left;   }
+  td.org-center { text-align: center; }
+  dt { font-weight: bold; }
+  .footpara { display: inline; }
+  .footdef  { margin-bottom: 1em; }
+  .figure { padding: 1em; }
+  .figure p { text-align: center; }
+  .equation-container {
+    display: table;
+    text-align: center;
+    width: 100%;
+  }
+  .equation {
+    vertical-align: middle;
+  }
+  .equation-label {
+    display: table-cell;
+    text-align: right;
+    vertical-align: middle;
+  }
+  .inlinetask {
+    padding: 10px;
+    border: 2px solid gray;
+    margin: 10px;
+    background: #ffffcc;
+  }
+  #org-div-home-and-up
+   { text-align: right; font-size: 70%; white-space: nowrap; }
+  textarea { overflow-x: auto; }
+  .linenr { font-size: smaller }
+  .code-highlighted { background-color: #ffff00; }
+  .org-info-js_info-navigation { border-style: none; }
+  #org-info-js_console-label
+    { font-size: 10px; font-weight: bold; white-space: nowrap; }
+  .org-info-js_search-highlight
+    { background-color: #ffff00; color: #000000; font-weight: bold; }
+  .org-svg { }
+</style>
+<link rel="stylesheet" href="../../../doc-style.css" type="text/css"/>
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">Platform.Network</h1>
+<p>
+<a href="../index.html">up</a>
+</p>
+<div id="outline-container-org6289d0b" class="outline-2">
+<h2 id="org6289d0b">Types</h2>
+<div class="outline-text-2" id="text-org6289d0b">
+</div>
+<div id="outline-container-orged30123" class="outline-3">
+<h3 id="orged30123">Sockets</h3>
+<div class="outline-text-3" id="text-orged30123">
+<dl class="org-dl">
+<dt>Socket</dt><dd>A socket is an opaque handle representing a network endpoint.
+The Family (IPv4 or IPv6) and Protocol (UDP or TCP) of a socket will affect
+which operations are valid on that socket.</dd>
+
+<dt>NetFamily</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">NetFamily</span>
+  <span style="color: #feb193;">Enum</span> <span style="color: #cea2ca;">8</span>
+    <span style="color: #cea2ca;">:ipv4</span>
+    <span style="color: #cea2ca;">:ipv6</span>
+</code></pre>
+</div></dd>
+
+<dt>NetProtocol</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">NetProtocol</span>
+  <span style="color: #feb193;">Enum</span> <span style="color: #cea2ca;">8</span>
+    <span style="color: #cea2ca;">:udp</span>
+    <span style="color: #cea2ca;">:tcp</span>
+</code></pre>
+</div></dd>
+
+<dt>NetAddress</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">NetAddress</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.port</span> <span style="color: #eed891;">U16</span>]
+    [<span style="color: #cea2ca;">.address</span> <span style="color: #feb193;">Enum</span> <span style="color: #cea2ca;">8</span> [<span style="color: #cea2ca;">:ipv4</span> <span style="color: #feb193;">Tile</span> <span style="color: #cea2ca;">4</span> <span style="color: #eed891;">U8</span>] [<span style="color: #cea2ca;">:ipv6</span> <span style="color: #feb193;">Tile</span> <span style="color: #cea2ca;">16</span> <span style="color: #eed891;">U8</span>]]
+</code></pre>
+</div></dd>
+
+<dt>MulticastGroup</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">MulticastGroup</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.group</span>     <span style="color: #eed891;">NetAddress</span>]
+    [<span style="color: #cea2ca;">.interface</span> <span style="color: #eed891;">NetAddress</span>]
+</code></pre>
+</div></dd>
+
+<dt>SocketOptions</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">SocketOptions</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.reuse-address</span>   <span style="color: #eed891;">Bool</span>]
+    [<span style="color: #cea2ca;">.reuse-port</span>      <span style="color: #eed891;">Bool</span>]
+    [<span style="color: #cea2ca;">.reuse-broadcast</span> <span style="color: #eed891;">Bool</span>]
+    [<span style="color: #cea2ca;">.ipv6-only</span>       <span style="color: #eed891;">Bool</span>]
+    [<span style="color: #cea2ca;">.recv-buf-bytes</span>  <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">U32</span>]
+    [<span style="color: #cea2ca;">.recv-buf-bytes</span>  <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">U32</span>]
+</code></pre>
+</div></dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-org9a53ead" class="outline-3">
+<h3 id="org9a53ead">Ring and Tasks</h3>
+<div class="outline-text-3" id="text-org9a53ead">
+<dl class="org-dl">
+<dt>CompletionRing</dt><dd>A completion ring is represents a queue to which network tasks, such as send,
+receive etc. can be submitted, and from which the outcomes of those tasks can
+be retrieved. A ring may handle multible simultaneous operations on
+different sockets, or operations on the same socket. Note, however, that the
+ring makes NO guarantees about which order submitted tasks run in.</dd>
+
+<dt>Task</dt><dd>Task acts as an identifier for a single unique, asynchronous operation
+submitted to the ring. Task is returned as a result of the <code>submit-*</code> family
+of procedures on success.</dd>
+
+<dt>RingOptions</dt><dd><div class="org-src-container">
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">RingOptions</span>
+  <span style="color: #feb193;">Struct</span>
+    [<span style="color: #cea2ca;">.queue-depth</span> <span style="color: #eed891;">U32</span>]
+</code></pre>
+</div></dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-orge52699b" class="outline-3">
+<h3 id="orge52699b">Errors and Return Values</h3>
+<div class="outline-text-3" id="text-orge52699b">
+<dl class="org-dl">
+<dt>NetError</dt><dd><p>
+The error type of this module. All procedures which can error will
+return some kind of <code>Result &lt;val&gt; NetError</code>
+</p>
+<div class="org-src-container">
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">NetError</span>
+  <span style="color: #feb193;">Enum</span> <span style="color: #cea2ca;">32</span>
+    <span style="color: #cea2ca;">:invalid-argument</span>
+    <span style="color: #cea2ca;">:unsupported</span>
+    <span style="color: #cea2ca;">:no-memory</span>
+    <span style="color: #cea2ca;">:queue-full</span>
+    <span style="color: #cea2ca;">:cancelled</span>
+    <span style="color: #cea2ca;">:connection-refused</span>
+    <span style="color: #cea2ca;">:connection-reset</span>
+    <span style="color: #cea2ca;">:connection-aborted</span>
+    <span style="color: #cea2ca;">:not-connected</span>
+    <span style="color: #cea2ca;">:already-connected</span>
+    <span style="color: #cea2ca;">:address-in-use</span>
+    <span style="color: #cea2ca;">:address-not-available</span>
+    <span style="color: #cea2ca;">:network-unreachable</span>
+    <span style="color: #cea2ca;">:host-unreachable</span>
+    <span style="color: #cea2ca;">:timed-out</span>
+    <span style="color: #cea2ca;">:end-of-file</span>
+    <span style="color: #cea2ca;">:closed</span>
+    <span style="color: #cea2ca;">:os</span>
+</code></pre>
+</div></dd>
+
+<dt>NetStatus</dt><dd>NetStatus is a simple convenience wrapper around (Result Unit NetError),
+returned by procedures that may error but otherwise have no useful results.</dd>
+
+<dt>Completion</dt><dd><p>
+A completion is a structure representing a finished task. It consists of the
+task id and any user data provided on task submission, together with a
+'result' field.
+</p>
+<div class="org-src-container">
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">Completion</span>
+  <span style="color: #feb193;">Struct</span>
+   [<span style="color: #cea2ca;">.task</span> <span style="color: #eed891;">Task</span>]
+   [<span style="color: #cea2ca;">.user_data</span> <span style="color: #eed891;">U64</span>]
+   [<span style="color: #cea2ca;">.result</span> <span style="color: #feb193;">Enum</span> <span style="color: #cea2ca;">8</span>
+       [<span style="color: #cea2ca;">:accept</span> <span style="color: #eed891;">Socket</span> <span style="color: #eed891;">NetAddress</span>]
+       [<span style="color: #cea2ca;">:send</span> <span style="color: #eed891;">U64</span>]
+       [<span style="color: #cea2ca;">:receive</span> <span style="color: #eed891;">U64</span>]
+       [<span style="color: #cea2ca;">:send_to</span> <span style="color: #eed891;">U64</span>]
+       [<span style="color: #cea2ca;">:receive_from</span> <span style="color: #eed891;">U64</span> <span style="color: #eed891;">NetAddress</span>]
+       [<span style="color: #cea2ca;">:cancelled</span>]
+       [<span style="color: #cea2ca;">:error</span> <span style="color: #eed891;">NetError</span>]])
+</code></pre>
+</div></dd>
+</dl>
+</div>
+</div>
+</div>
+<div id="outline-container-org0bcb659" class="outline-2">
+<h2 id="org0bcb659">Constants</h2>
+<div class="outline-text-2" id="text-org0bcb659">
+<dl class="org-dl">
+<dt>def ipv4-header-size 20</dt><dd>The size of an IPv4 header, in bytes.</dd>
+
+<dt>def ipv6-base-header-size 40</dt><dd>The base size of an IPv6 header, in bytes. Note that IPv6 header sizes are
+technically bounded only by the MTU, but very deep/nested headers are often
+drop or limit packets with too many extensions.</dd>
+
+<dt>def udp-header-size 8</dt><dd>The size of a UDP header, in bytes.</dd>
+
+<dt>def tcp-min-header-size 20</dt><dd>The minimum of a TCP header, in bytes</dd>
+
+<dt>def tcp-max-header-size 60</dt><dd>The maximum of a TCP header, in bytes</dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-org907117f" class="outline-2">
+<h2 id="org907117f">Procedures</h2>
+<div class="outline-text-2" id="text-org907117f">
+</div>
+<div id="outline-container-org4659c55" class="outline-3">
+<h3 id="org4659c55">System</h3>
+<div class="outline-text-3" id="text-org4659c55">
+<dl class="org-dl">
+<dt>init : Proc [] (Result Unit NetError)</dt><dd><p>
+Initializes global networking state and stores the allocator used for
+internal tables and completion-tracking structures.
+</p>
+
+<p>
+<b>Special cases</b>:
+</p>
+<dl class="org-dl">
+<dt>Calling twice</dt><dd>Should be idempotent (return `Ok`
+without resetting active sockets/rings or leaking state; if a different
+allocator is passed, either ignore it or return `NetInvalidArgument`—do
+not overwrite an active allocator mid-flight).</dd>
+<dt>Calling after `de-init`</dt><dd>Valid and supported. Re-initializes
+clean state and issues fresh handle generations so stale pre-teardown
+`Socket` / `Ring` IDs are never mistakenly treated as live.</dd>
+<dt>Calling other procedures before init</dt><dd>Fails safely with status
+<code>:error :closed</code> (see NetError).</dd>
+</dl></dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>de-init : Proc [] Unit</dt><dd><p>
+Tears down gloabal networking state, releaseing OS resources and freeing
+internal allocations.
+</p>
+
+<p>
+<b>Special cases</b>:
+</p>
+<dl class="org-dl">
+<dt>Outstanding / in-flight Tasks</dt><dd>Pending kernel/emulated operations are
+aborted or cancelled during teardown; their caller-provided buffers are NOT
+freed by the network layer, but callers must treat any in-flight buffers as
+no longer owned by the ring once teardown begins. Do not expect further
+completions after teardown.</dd>
+<dt>Open Sockets and Rings</dt><dd>All active sockets and completion rings are 
+closed/destroyed and their handles invalidated. Any subsequent calls using
+old `Socket`, `Ring`, or `Task` IDs before a new `init_network_system`
+should return an error (`NetClosed` or `NetInvalidArgument`).</dd>
+<dt>Calling when not initialized or calling twice</dt><dd>Is a safe no-op</dd>
+</dl></dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-org3257199" class="outline-3">
+<h3 id="org3257199">Socket Lifetime and Settings</h3>
+<div class="outline-text-3" id="text-org3257199">
+<dl class="org-dl">
+<dt>open-socket : Proc [NetFamily NetProtocol SocketOptions] (Result Unit NetError)</dt><dd><p>
+Opens a new non-blocking/completion-capable socket and applies the specified
+socket options.
+</p>
+
+<p>
+<b>Special Casess</b>:
+</p>
+<dl class="org-dl">
+<dt>Exhausted socket table or OS descriptor limit</dt><dd>Returns `Err` with
+`NetNoMemory` or `NetOS`.</dd>
+</dl>
+
+<p>
+<b>Meaning of options</b>:
+</p>
+<dl class="org-dl">
+<dt>reuse-address</dt><dd><p>
+Allows binding a socket to a local address/port that is
+still in `TIME_WAIT` (common for TCP servers restarting quickly after closing a
+connection) or, on UDP sockets, allows multiple sockets on the same host to
+bind to the same port when receiving multicast/broadcast datagrams.
+</p>
+
+<p>
+<b>When to use</b> Almost always true for server/listener sockets and multicast
+receivers.
+</p></dd>
+
+<dt>reuse-port</dt><dd><p>
+Lets multiple sockets bind to the exact same IP + port
+simultaneously. In modern systems, the kernel can load-balance incoming
+TCP/UDP traffic across separate listening sockets/rings (great for
+multi-ring/multi-thread designs).
+</p>
+
+<p>
+<b>When to use</b> Optional performance/scaling knob when running multiple
+listeners or rings on the same port. 
+</p>
+
+<p>
+<b>Notes</b>: Best-effort / platform-dependent. Works reliably on mordern linux
+systems, but not on Windows and older linux versions.
+</p></dd>
+
+<dt>broadcast</dt><dd><p>
+Grants permission to send datagrams to an IPv4 broadcast
+address (such as 255.255.255.255 or a subnet broadcast address like
+192.168.1.255). 
+</p>
+
+<p>
+<b>When to use</b> Set to true on UDP sockets that will call submit_send_to with
+a broadcast destination. Not needed just to receive broadcast packets bound
+to 0.0.0.0:&lt;port&gt;. 
+</p>
+
+<p>
+<b>Notes</b>: Applies to IPv4 UDP (ProtocolUDP + FamilyIPv4). The option will
+be ignored for other socket types.
+</p></dd>
+
+<dt>tcp-nodelay</dt><dd><p>
+Disables Nagle's algorithm, which otherwise holds back
+small outbound TCP segments to coalesce them into larger packets until an
+ACK arrives or enough data accumulates.
+</p>
+
+<p>
+<b>When to use</b> Set to true for low-latency, request/response, gaming, or RPC
+traffic where waiting for Nagle coalescing adds noticeable delay. Leave
+false only if you intentionally rely on Nagle batching for small writes.
+</p>
+
+<p>
+<b>Note</b>: Ignored for UDP sockets.
+</p></dd>
+
+<dt>ipv6-only</dt><dd><p>
+Controls whether a FamilyIPv6 socket is restricted strictly to
+IPv6 traffic (true) or can also accept/send IPv4-mapped IPv6 addresses like
+::ffff:127.0.0.1 (false).
+</p>
+
+<p>
+<b>When to use</b> Set true when you want clean separation between an IPv6
+socket and a separate IPv4 socket bound to the same port (especially
+portable across OSes where the default IPV6_V6ONLY value differs). 
+</p>
+
+<p>
+<b>Note</b> Default behavior varies by OS and sysctl configuration (for example,
+Windows often defaults IPV6_V6ONLY to enabled on dual-stack sockets, while
+Linux may allow dual-stack depending on net.ipv6.bindv6only). Setting it
+explicitly avoids surprise behavior.
+</p></dd>
+
+<dt>receive-buffer-bytes</dt><dd><p>
+Requests a custom kernel receive buffer size in
+bytes for the socket. When None, the socket keeps the OS default
+buffer sizing (which on Linux can auto-tune dynamically). 0 is treated as
+an invalid argument and will return a <code>NetInvalidArg</code>.
+</p>
+
+<p>
+<b>When to use</b>: Use Some(bytes) when you know your workload needs larger
+buffers for high-bandwidth/high-BDP streams or smaller buffers to cap
+per-socket memory when opening many sockets.
+</p>
+
+<p>
+Platform nuance: The kernel often doubles the requested value internally
+for bookkeeping overhead and caps it against system max limits, so the
+actual buffer size may differ slightly from what you requested.
+</p></dd>
+
+<dt>send-buffer-bytes</dt><dd><p>
+Requests a custom kernel receive or send buffer size
+in bytes for the socket. When None, the socket keeps the OS default buffer
+sizing (which on Linux can auto-tune dynamically). 0 is treated as an
+invalid argument and will return an <code>:invalid-arg</code> error.
+</p>
+
+<p>
+<b>When to use</b>: Use Some(bytes) when you know your workload needs larger
+buffers for high-bandwidth/high-BDP streams or smaller buffers to cap
+per-socket memory when opening many sockets.
+</p>
+
+<p>
+<b>Note</b>: The kernel often doubles the requested value internally
+for bookkeeping overhead and caps it against system max limits, so the
+actual buffer size may differ slightly from what you requested.
+</p></dd>
+</dl></dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>close-socket : Proc [Socket] (Result Unit NetError)</dt><dd><p>
+Closes a socket and invalidates its Socket handle. Invalidated Sockets will
+return an <code>:invalid-arg</code> error when attempting to use them in procedures.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li><b>In-flight Tasks on the socket:</b> Closing the underlying OS handle cancels or
+completes pending operations on that socket with <code>:cancelled</code> or
+<code>:closed</code> (or drops them if the ring is torn down). Caller buffers
+remain caller-owned once the corresponding completion is drained.</li>
+<li><b>Closing an already-closed or invalid socket:</b> Returns either
+<code>:closed</code> or <code>:invalid_argument</code>.</li>
+</ul></dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>socket-bind : Proc [Socket NetAddress] (Result Unit NetError)</dt><dd><p>
+Binds a socket to a local IPv4 or IPv6 address and port. If the port of
+<code>NetAddress</code> is 0, then it lets the address pick an ephemeral port.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>If the socket family (ipv4/6) and address family are mismatced, then
+the <code>:invalid-argument</code> error is returned.</li>
+<li>Binding an already-bound socket or closed handle will return either the
+<code>:invalid-argument</code> or <code>:closed</code>.</li>
+</ul></dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>socket-listen : Proc [Socket I32] (Result Unit NetError)</dt><dd><p>
+Marks a bound TCP socket as passive/listening for incoming connections. The
+second parameter (I32) is a hint to the the pending connections / queue length.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>When the Socket's family is UDP will return the <code>:unsupported</code> error.</li>
+<li>When <code>backlog &lt;= 0</code> or the socket is unbound, will returns
+<code>:invalid-argument</code> or <code>:os</code> error.</li>
+</ul></dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>socket-local-address : Proc [Socket] (Result NetAddress NetError)</dt><dd><p>
+Queries the local bound address of a socket (useful after binding to port 0).
+</p>
+
+<p>
+<b>Special Cases:</b>
+</p>
+<ul class="org-ul">
+<li>Unbound socket: May return a zero/unspecified address (<code>0.0.0.0:0` o</code>
+<code>[::]:0</code>) or an error depending on OS; closed/invalid sockets return an
+error.</li>
+</ul></dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>socket-peer-address : Proc [Socket] (Result NetAddress NetError)</dt><dd>Queries the connected remote peer address of a socket.</dd>
+
+<dt>socket-send-buffer-size : Proc [Socket] (Result U32 NetError)</dt><dd>Queries the kernel's actual send buffer size for the socket, in bytes.</dd>
+
+<dt>socket-receive-buffer-size : Proc [Socket] (Result U32 NetError)</dt><dd>Queries the kernel's actual receive buffer size for the socket, in bytes.</dd>
+
+<dt>query-mtu : Proc [Socket NetAddress] (Result U32 NetError)</dt><dd><p>
+Queries the raw (Layer-3 IP-level, excluding Layer-2 frame overhead) MTU in
+bytes for traffic from `sock` toward `dest`.
+</p>
+
+<p>
+This function will fail if the socket and address have mismatching families
+(IPv4/IPv6). Because this actually queries the route taken to a destination,
+the procedure may also fail due to networking errors, e.g. if the host is
+unreachable.
+</p>
+
+<p>
+<b>Note</b>: The returned value is raw, meaning that it has not accounted for the
+extra space that will be taken up by IP and TCP/UDP headers. To calculate the
+maxumum payload for a function like <code>submit-send-to</code>, subtract IP + UDP/TCP
+header sizes.
+</p></dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-org7d579da" class="outline-3">
+<h3 id="org7d579da">Multicast Procedures</h3>
+<div class="outline-text-3" id="text-org7d579da">
+<dl class="org-dl">
+<dt>multicast-join : Proc [Socket MulticastGroup] (Result Unit NetError)</dt><dd><p>
+Joins a multicast group on a UDP socket so it can receive datagrams sent to
+the multicast group. The local interface on the multicast group is optional;
+set the interface address to all 0's if it is not wanted.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>If the socket is not a UDP socket or the multicast group address family
+(IPv4/6) does not match the socket's address family, then returns either the 
+<code>:invalid-argument</code> or <code>:unsupported</code> errors.</li>
+<li>Joining the same group/interface twice on the same socket will return an
+<code>:address-in-use</code> , <code>:address-not-available</code> or <code>:os</code> error depending on OS
+socket behavior.</li>
+</ul></dd>
+
+<dt>multicast-leave : Proc [Socket MulticastGroup] (Result Unit NetError)</dt><dd><p>
+Leaves a previously joined multicast group on a UDP socket. The local
+interface on the multicast group is optional; set the interface address to all
+0's if it is not wanted. 
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>Closing the socket automatically drops group memberships for that socket;
+calling <code>multicast-leave</code> after <code>close-socket</code> returns the <code>:closed</code> error.</li>
+</ul></dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>multicast-set-hops : Proc [Socket U8] (Result Unit NetError)</dt><dd>Sets outbound multicast TTL for IPv4 sockets, and hop limit on IPv6 sockets.</dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>multicast-set-loopback : Proc [Socket Bool] (Result Unit NetError)</dt><dd>Enables or disables local loopback of outbound multicast packets on the
+socket. If enabling (pass <code>:true</code>), then the socket will receive locally sent
+multicast packets, and disabling it (pass =:false) will suppress these local
+packets.</dd>
+</dl>
+
+
+<dl class="org-dl">
+<dt>multicast-set-interface : Proc [Socket NetAddress] (Result Unit NetError)</dt><dd><p>
+Selects the outbound network interface used when sending multicast datagrams.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>If the interface address is unreachable or non-existent then the procedure
+will return <code>:net-address-not-available</code></li>
+<li>If the address's family (IPv4/IPv6) mismatches the socket family, then will
+return the <code>:invalid-argument</code> error.</li>
+</ul></dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-org28d780c" class="outline-3">
+<h3 id="org28d780c">Completion Ring: Submitting and Receiving Tasks</h3>
+<div class="outline-text-3" id="text-org28d780c">
+<p>
+The primary utility in this group is the <code>submit-*</code> family of functions. Each
+will submit a task to a CompletionRing, while the complementary
+<code>completion-ring-wait</code> will receive information about completed tasks. Because
+task completion is nondeterministic; i.e. there is no guaranteed ordering, there
+are two ways to relate completed and submitted tasks:
+</p>
+<ol class="org-ol">
+<li>All <code>submit-*</code> functions return a <code>Task</code> handle, which is a unique value. Two
+<code>Tasks</code> can be compared for equality, allowing the callee to relate submitted
+and completed tasks.</li>
+<li>All <code>submitc*</code> functions take a U64 as argument. This value does not affect
+the task in any way, but when the task is complete, a copy of this value is
+returned together with the task id and the result of that task. This can be
+more efficient that, e.g. storing such information in a hash-table keyed by
+<code>Task</code> handles.</li>
+</ol>
+
+
+<dl class="org-dl">
+<dt>create-completion-ring : Proc [RingOptions] (Result CompletionRing NetError)</dt><dd><p>
+Creates a completion ring used to submit async socket tasks and receive
+NetCompletion events.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>Kernel/platform ring limit reached or queue-depth too large: Returns
+the <code>:no-memory</code> or <code>:os</code> errors.</li>
+</ul></dd>
+
+<dt>destory-completion-ring : Proc [CompletionRing] (Result Unit NetError)</dt><dd><p>
+Destroys a completion ring and invalidates its Ring handle.
+</p>
+
+<p>
+<b>Note</b>: Outstanding tasks still in flight on the ring are abandoned/cancelled
+as the ring is torn down; do not call <code>completion-ring-wait</code> on the ring
+afterward.
+</p></dd>
+
+<dt>flush-ring : Proc [CompletionRing] (Result Unit NetError)</dt><dd><p>
+Submits/flushes queued operations on the ring to the underlying OS/backend.
+</p>
+
+<p>
+<b>Note</b>: This proc is optional when calling <code>completion-ring-wait</code> with waiting/blocking
+  parameters, but useful to push pending submissions immediately without
+  waiting for completions.
+</p></dd>
+
+<dt>submit-accept : Proc [CompletionRing Socket U64] (Result Unit NetError)</dt><dd><p>
+Submits an asynchronous accept task on a listening TCP socket.
+</p>
+
+<p>
+An accept task will wait for an incoming TCP connection on the listening
+socket. On success, the completion will have a new socket handle (representing
+a connection to the client) and the address of the client. 
+</p>
+
+<p>
+<b>Note</b>: The socket is must be listening or the task will fail (either
+immediately or the completion will return an error).
+</p></dd>
+
+<dt>submit-connect : Proc [CompletionRing Socket NetAddress U64] (Result Unit NetError)</dt><dd><p>
+Submits an asynchronous connect operation on a socket to remote. 
+</p>
+
+<p>
+A connection task will attempt to initiate an outbound connection from the
+socket to the provided address. If the socket is a UDP socket, then it will
+associate a default peer. The task will remain in-flight until the handshake
+succeeds, is refused, times out or is cancelled.
+</p>
+
+<p>
+The returned Completion value contains no special payload - just the Task and
+provided user data (U64).
+</p></dd>
+
+<dt>submit-send : Proc [CompletionRing Socket (Slice U8) U64] (Result Unit NetError)</dt><dd><p>
+Submits an asynchronous send of the provided buffer on a connected socket.
+</p>
+
+<p>
+This writes bytes from the provided buffer (<code>Slice U8</code>) onto the connected
+socket stream (may be TCP or UDP). The buffer may be read by the operating
+system at any point until the task completes, so should not be modified until
+then.
+</p>
+
+<p>
+<b>Note</b>: When a send has completed, the completion will as part of the payload
+have a <code>U64</code> representing the number of bytes successfully send. If is
+expected that this may often be less than the size of the buffer, and the
+caller is responsible for slicing up and re-sending the remaining bytes.
+</p></dd>
+
+<dt>submit-receive : Proc [CompletionRing Socket (Slice U8) U64] (Result Unit NetError)</dt><dd><p>
+Submits an asynchronous receive into the provided on a socket.
+</p>
+
+<p>
+This writes bytes received over the remote connection into the provided buffer
+(<code>Slice U8</code>) from the connected socket stream (may be TCP or UDP). The buffer
+may be written to by the operating system at any point until the task
+completes - the buffer should not be used until the task completes.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>Clean TCP peer shutdown (FIN): Completes with a successful <code>:receive</code>
+completion, with the number of bytes read being 0.</li>
+<li>If the buffer's pointer is NULL or it has size 0, this function will return
+an <code>:invalid-argument</code> error.</li>
+</ul></dd>
+
+<dt>submit-sendto : Proc [CompletionRing Socket (Slice U8) NetAddress U64] (Result Unit NetError)</dt><dd><p>
+Submits an asynchronous datagram send of the buffer to the address.
+</p>
+
+<p>
+The socket must use the UDP protocol, and this procedure will work with
+unicast, IPv4 broadcast, or multicast.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>If the datagram (buffer size) is larger than MTU (Maximum Transmission Unit)
+or socket send buffer, then this procedure may fail with <code>:no-memory</code> or
+<code>:invalid-argument</code>.
+TODO: add ways to get the MTU + buffer size!</li>
+</ul></dd>
+
+<dt>submit-receive-from : Proc [CompletionRing Socket (Slice U8) U64] (Result Unit NetError)</dt><dd><p>
+Submits an asynchronous datagram receive into the buffer, returning the
+sender address inside the resulting completion.
+</p>
+
+<p>
+The socket must be using the UDP protocol, and the buffer should not be used
+until the task is complete.
+</p>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>If receiving a datagram larger than the buffer length, then the excess bytes
+may be truncated by the OS.</li>
+<li>If the buffer's pointer is NULL or it has size 0, this function will return
+an <code>:invalid-argument</code> error.</li>
+</ul></dd>
+
+<dt>submit-cancel : Proc [Socket Task U64] (Result Unit NetError)</dt><dd><p>
+Requests cancellation of an in-flight Task.
+</p>
+
+<p>
+<b>Notes</b>: To be useful there must be a race between cancel and completion -
+this means that the task may be already finished or finishing concurrently.
+Therefore, even if cancel is sent, the task may still complete with its normal
+event (<code>:send</code> / <code>:receive</code> / <code>:error</code>, etc.) rather than with the
+<code>:cancelled</code> status.
+</p></dd>
+
+<dt>completion-ring-wait : Proc [CompletionRing (Slice Completion) U32 I32] (Result U64 NetError)</dt><dd><p>
+Waits for and pops completed tasks from the completion ring into the provided
+buffer (<code>Slice Completion</code>).
+</p>
+
+<p>
+The two int parameters are, in turn:
+</p>
+<ul class="org-ul">
+<li><b>min-completions</b> : The minimum number of completions to wait for before
+returning (<code>0</code> = non-blocking drain of currently available completions).</li>
+<li><b>timeout-ms</b> : Wait timeout in milliseconds: <code>-1</code> will block indefinitely until
+min-completions (or an error/signal) occurs; <code>0</code> will not block and <code>&gt;0</code> will
+wait up to the provided amound.</li>
+</ul>
+
+<p>
+<b>Special Cases</b>:
+</p>
+<ul class="org-ul">
+<li>If the buffer has a null pointer or 0 len, then this will return the
+<code>:invalid-argument</code> error.</li>
+<li>If <code>min-completions &gt; out-buffer.len</code>, then the procedure will still wait on
+the <code>min-completions</code>, but will only populate the buffer to capacity.</li>
+<li>If the timeout expires before <code>min-completions</code> arrive, then the procedure
+will not error. The procedure always returns the number of successful
+completions on success.</li>
+</ul></dd>
+</dl>
+</div>
+</div>
+</div>
+</div>
+<div id="postamble" class="status">
+<p class="author">Author: Connor Fynn Redfern</p>
+<p class="date">Created: 2026-11-30 Mon 21:26</p>
+<p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
+</div>
+</body>
+</html>

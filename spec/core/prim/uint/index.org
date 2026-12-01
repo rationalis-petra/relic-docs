@@ -4,7 +4,12 @@
 
 [[file:../index.org][up]]
 
+The primitive unsigned integer modules contain the basic (primitive) procedures
+for handling unsigned integers. These modules are not imported by default;
+rather the modules in the [[file:../../../num/index.org][num]] module are.
+
 * Types
+Each unsigned integer module contains its relevant type, i.e. U8, U16, U32 or U64.
 
 * Functions
 + (- a b) :: return a - b, i.e. b subtracted from a

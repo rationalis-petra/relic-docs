@@ -3,10 +3,10 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-04 Tue 09:14 -->
+<!-- 2026-12-01 Tue 13:33 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Debug</title>
+<title>Core.Debug</title>
 <meta name="author" content="Connor Fynn Redfern" />
 <meta name="generator" content="Org Mode" />
 <style type="text/css">
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -197,10 +198,10 @@
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Debug</h1>
-<div id="outline-container-orgcbf3b02" class="outline-2">
-<h2 id="orgcbf3b02">Functions</h2>
-<div class="outline-text-2" id="text-orgcbf3b02">
+<h1 class="title">Core.Debug</h1>
+<div id="outline-container-org3f79241" class="outline-2">
+<h2 id="org3f79241">Functions</h2>
+<div class="outline-text-2" id="text-org3f79241">
 <dl class="org-dl">
 <dt>describe</dt><dd><p>
 Term Former
@@ -209,18 +210,18 @@ intended for debugging usage by, e.g. writing the string to the repl.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-relic">user &gt; (write-string (debug<span style="color: #7CF083;">.describe</span> data<span style="color: #7CF083;">.pointer</span>))
-<span style="color: #62D2DB;">Module</span><span style="color: #7CF083;">:</span>  pointer
+<pre class="src src-relic"><code>user &gt; (write-string (debug<span style="color: #cea2ca;">.describe</span> data<span style="color: #cea2ca;">.pointer</span>))
+<span style="color: #eed891;">Module</span><span style="color: #cea2ca;">:</span>  pointer
 &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-null <span style="color: #7CF083;">:</span> <span style="color: #9d81ba;">All</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #62D2DB;">Ptr</span> <span style="color: #62D2DB;">A</span>
-get <span style="color: #7CF083;">:</span> <span style="color: #9d81ba;">All</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">Proc</span> [(<span style="color: #62D2DB;">Ptr</span> <span style="color: #62D2DB;">A</span>)] <span style="color: #62D2DB;">A</span>
-^ <span style="color: #7CF083;">:</span> <span style="color: #9d81ba;">All</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">Proc</span> [(<span style="color: #62D2DB;">Ptr</span> <span style="color: #62D2DB;">A</span>)] <span style="color: #62D2DB;">A</span>
-set <span style="color: #7CF083;">:</span> <span style="color: #9d81ba;">All</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">Proc</span> [(<span style="color: #62D2DB;">Ptr</span> <span style="color: #62D2DB;">A</span>) <span style="color: #62D2DB;">A</span>] <span style="color: #62D2DB;">Unit</span>
-new <span style="color: #7CF083;">:</span> <span style="color: #9d81ba;">All</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">Proc</span> [<span style="color: #62D2DB;">A</span>] (<span style="color: #62D2DB;">Ptr</span> <span style="color: #62D2DB;">A</span>)
-local <span style="color: #7CF083;">:</span> <span style="color: #9d81ba;">All</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">Proc</span> [<span style="color: #62D2DB;">A</span>] (<span style="color: #62D2DB;">Ptr</span> <span style="color: #62D2DB;">A</span>)
-delete <span style="color: #7CF083;">:</span> <span style="color: #9d81ba;">All</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">Proc</span> [(<span style="color: #62D2DB;">Ptr</span> <span style="color: #62D2DB;">A</span>)] <span style="color: #62D2DB;">Unit</span>
+null <span style="color: #cea2ca;">:</span> <span style="color: #feb193;">All</span> [<span style="color: #eed891;">A</span>] <span style="color: #eed891;">Ptr</span> <span style="color: #eed891;">A</span>
+get <span style="color: #cea2ca;">:</span> <span style="color: #feb193;">All</span> [<span style="color: #eed891;">A</span>] <span style="color: #feb193;">Proc</span> [(<span style="color: #eed891;">Ptr</span> <span style="color: #eed891;">A</span>)] <span style="color: #eed891;">A</span>
+^ <span style="color: #cea2ca;">:</span> <span style="color: #feb193;">All</span> [<span style="color: #eed891;">A</span>] <span style="color: #feb193;">Proc</span> [(<span style="color: #eed891;">Ptr</span> <span style="color: #eed891;">A</span>)] <span style="color: #eed891;">A</span>
+set <span style="color: #cea2ca;">:</span> <span style="color: #feb193;">All</span> [<span style="color: #eed891;">A</span>] <span style="color: #feb193;">Proc</span> [(<span style="color: #eed891;">Ptr</span> <span style="color: #eed891;">A</span>) <span style="color: #eed891;">A</span>] <span style="color: #eed891;">Unit</span>
+new <span style="color: #cea2ca;">:</span> <span style="color: #feb193;">All</span> [<span style="color: #eed891;">A</span>] <span style="color: #feb193;">Proc</span> [<span style="color: #eed891;">A</span>] (<span style="color: #eed891;">Ptr</span> <span style="color: #eed891;">A</span>)
+local <span style="color: #cea2ca;">:</span> <span style="color: #feb193;">All</span> [<span style="color: #eed891;">A</span>] <span style="color: #feb193;">Proc</span> [<span style="color: #eed891;">A</span>] (<span style="color: #eed891;">Ptr</span> <span style="color: #eed891;">A</span>)
+delete <span style="color: #cea2ca;">:</span> <span style="color: #feb193;">All</span> [<span style="color: #eed891;">A</span>] <span style="color: #feb193;">Proc</span> [(<span style="color: #eed891;">Ptr</span> <span style="color: #eed891;">A</span>)] <span style="color: #eed891;">Unit</span>
 &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-</pre>
+</code></pre>
 </div></dd>
 
 <dt>debug-break</dt><dd>Proc [] Unit
@@ -234,7 +235,7 @@ the program to crash.</dd>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-08-04 Tue 09:14</p>
+<p class="date">Created: 2026-12-01 Tue 13:33</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

@@ -3,10 +3,10 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-19 Wed 13:58 -->
+<!-- 2026-12-01 Tue 13:58 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Extra</title>
+<title>Lang.Extra</title>
 <meta name="author" content="Connor Fynn Redfern" />
 <meta name="generator" content="Org Mode" />
 <style type="text/css">
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -197,10 +198,13 @@
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Extra</h1>
-<div id="outline-container-orgda66962" class="outline-2">
-<h2 id="orgda66962">Macros</h2>
-<div class="outline-text-2" id="text-orgda66962">
+<h1 class="title">Lang.Extra</h1>
+<p>
+<a href="../index.html">up</a>
+</p>
+<div id="outline-container-org31c21ee" class="outline-2">
+<h2 id="org31c21ee">Macros</h2>
+<div class="outline-text-2" id="text-org31c21ee">
 <dl class="org-dl">
 <dt>ann</dt><dd>Convenience macro for declaring types.</dd>
 
@@ -213,20 +217,20 @@ loops, using the same macro.
 Sample Usage 
 </p>
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #84686E;">;; </span><span style="color: #84686E;">Print 0 to 9 interleaved with 10 to 1 
+<pre class="src src-relic"><code><span style="color: #84686E;">;; </span><span style="color: #84686E;">Print 0 to 9 interleaved with 10 to 1 
 </span>(<span style="color: #c86d6d;">loop</span> [<span style="color: #c86d6d;">for</span> i <span style="color: #c86d6d;">from</span> <span style="color: #cea2ca;">0</span> <span style="color: #c86d6d;">below</span> <span style="color: #cea2ca;">10</span>]
       [<span style="color: #c86d6d;">for</span> j <span style="color: #c86d6d;">from</span> <span style="color: #cea2ca;">10</span> <span style="color: #c86d6d;">above</span> <span style="color: #cea2ca;">0</span>]
   (write-line (to-string i))
   (write-line (to-string j)))
-</pre>
+</code></pre>
 </div>
 
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #84686E;">;; </span><span style="color: #84686E;">Print 0 to 9, but terminates early if i hits early-end
+<pre class="src src-relic"><code><span style="color: #84686E;">;; </span><span style="color: #84686E;">Print 0 to 9, but terminates early if i hits early-end
 </span>(<span style="color: #c86d6d;">loop</span> [<span style="color: #c86d6d;">for</span> i <span style="color: #c86d6d;">from</span> <span style="color: #cea2ca;">0</span> <span style="color: #c86d6d;">below</span> <span style="color: #cea2ca;">10</span>]
       [<span style="color: #c86d6d;">while</span> (!= i early-end)]
   (write-line (to-string i)))
-</pre>
+</code></pre>
 </div></dd>
 
 <dt>when</dt><dd><p>
@@ -239,9 +243,9 @@ Sample Usage
 </p>
 
 <div class="org-src-container">
-<pre class="src src-relic">(when (= (mod i <span style="color: #cea2ca;">2</span>) <span style="color: #cea2ca;">0</span>)
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">when</span> (= (mod i <span style="color: #cea2ca;">2</span>) <span style="color: #cea2ca;">0</span>)
   (write-line <span style="color: #A1A0C5;">"i is even!"</span>)
-</pre>
+</code></pre>
 </div></dd>
 
 <dt>-&gt;</dt><dd><p>
@@ -249,7 +253,7 @@ A convenience macro for flattening deeply nested function calls.
 </p>
 
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #84686E;">;; </span><span style="color: #84686E;">ugly 
+<pre class="src src-relic"><code><span style="color: #84686E;">;; </span><span style="color: #84686E;">ugly 
 </span>(+ (- (* y <span style="color: #cea2ca;">3</span>.<span style="color: #cea2ca;">14</span>) <span style="color: #cea2ca;">10</span>.<span style="color: #cea2ca;">0</span>) x)
 
 <span style="color: #84686E;">;; </span><span style="color: #84686E;">elegant
@@ -257,14 +261,14 @@ A convenience macro for flattening deeply nested function calls.
   (* <span style="color: #cea2ca;">3</span>.<span style="color: #cea2ca;">14</span>)
   (- <span style="color: #cea2ca;">10</span>.<span style="color: #cea2ca;">0</span>)
   (+ x))
-</pre>
+</code></pre>
 </div></dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org3b37a33" class="outline-2">
-<h2 id="org3b37a33">Procedures</h2>
-<div class="outline-text-2" id="text-org3b37a33">
+<div id="outline-container-orgf4ceb8f" class="outline-2">
+<h2 id="orgf4ceb8f">Procedures</h2>
+<div class="outline-text-2" id="text-orgf4ceb8f">
 <dl class="org-dl">
 <dt>exit : Proc [] Unit</dt><dd>Exit the current process with exit code 0.</dd>
 
@@ -276,7 +280,7 @@ and print the string as a message to standard error.</dd>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-08-19 Wed 13:58</p>
+<p class="date">Created: 2026-12-01 Tue 13:58</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

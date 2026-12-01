@@ -3,10 +3,10 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-04 Tue 09:13 -->
+<!-- 2026-12-01 Tue 13:33 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Dev</title>
+<title>Core.Dev</title>
 <meta name="author" content="Connor Fynn Redfern" />
 <meta name="generator" content="Org Mode" />
 <style type="text/css">
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -197,13 +198,13 @@
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Dev</h1>
+<h1 class="title">Core.Dev</h1>
 <p>
 <a href="../index.html">up</a>
 </p>
-<div id="outline-container-org2445380" class="outline-2">
-<h2 id="org2445380">The Dev Module</h2>
-<div class="outline-text-2" id="text-org2445380">
+<div id="outline-container-orgb0b15e9" class="outline-2">
+<h2 id="orgb0b15e9">The Dev Module</h2>
+<div class="outline-text-2" id="text-orgb0b15e9">
 <p>
 The dev module is a special module in that it is NOT intended to be used by
 users, but instead during the developement of Pico (the Relic compiler). You
@@ -211,9 +212,9 @@ will NOT have access to this module unless you are running a debug build.
 </p>
 </div>
 </div>
-<div id="outline-container-orgd5e2c59" class="outline-2">
-<h2 id="orgd5e2c59">The Dev Term Former</h2>
-<div class="outline-text-2" id="text-orgd5e2c59">
+<div id="outline-container-orgf76b5f2" class="outline-2">
+<h2 id="orgf76b5f2">The Dev Term Former</h2>
+<div class="outline-text-2" id="text-orgf76b5f2">
 <p>
 The dev module contains only one term former, the <code>dev</code> term former. At current,
 it can be used both to print intermediate compiler data-structures or to insert
@@ -224,8 +225,8 @@ breakpoints durint development.
 The dev term former is used as follows:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(dev [dev-clause]+ expr)
-</pre>
+<pre class="src src-relic"><code>(dev [dev-clause]+ expr)
+</code></pre>
 </div>
 
 <p>
@@ -243,7 +244,7 @@ either <b>abstract</b>, <b>typecheck</b> or <b>codegen</b>.</li>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-08-04 Tue 09:13</p>
+<p class="date">Created: 2026-12-01 Tue 13:33</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

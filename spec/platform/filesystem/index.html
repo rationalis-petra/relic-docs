@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-06-20 Sat 18:34 -->
+<!-- 2026-11-28 Sat 10:09 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Platform.Filesystem</title>
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -201,35 +202,35 @@
 <p>
 <a href="../index.html">up</a>
 </p>
-<div id="outline-container-org8caa44f" class="outline-2">
-<h2 id="org8caa44f">Types</h2>
-<div class="outline-text-2" id="text-org8caa44f">
+<div id="outline-container-orgc30de6c" class="outline-2">
+<h2 id="orgc30de6c">Types</h2>
+<div class="outline-text-2" id="text-orgc30de6c">
 <dl class="org-dl">
 <dt>File</dt><dd>Opaque Handle</dd>
 
 <dt>FileError</dt><dd></dd>
 </dl>
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #9d81ba;">Named</span> <span style="color: #62D2DB;">FileError</span> <span style="color: #9d81ba;">Enum</span> <span style="color: #0D9C94;">64</span> <span style="color: #7CF083;">:does-not-exist</span> <span style="color: #7CF083;">:already-exists</span> <span style="color: #7CF083;">:permission-denied</span> <span style="color: #7CF083;">:invalid-argument</span>
-</pre>
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">FileError</span> <span style="color: #feb193;">Enum</span> <span style="color: #cea2ca;">64</span> <span style="color: #cea2ca;">:does-not-exist</span> <span style="color: #cea2ca;">:already-exists</span> <span style="color: #cea2ca;">:permission-denied</span> <span style="color: #cea2ca;">:invalid-argument</span>
+</code></pre>
 </div>
 
 <dl class="org-dl">
 <dt>Mode</dt><dd></dd>
 </dl>
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #9d81ba;">Named</span> <span style="color: #62D2DB;">Mode</span> <span style="color: #9d81ba;">Enum</span> <span style="color: #0D9C94;">64</span> <span style="color: #7CF083;">:read</span> <span style="color: #7CF083;">:write</span> <span style="color: #7CF083;">:read-write</span>
-</pre>
+<pre class="src src-relic"><code><span style="color: #feb193;">Named</span> <span style="color: #eed891;">Mode</span> <span style="color: #feb193;">Enum</span> <span style="color: #cea2ca;">64</span> <span style="color: #cea2ca;">:read</span> <span style="color: #cea2ca;">:write</span> <span style="color: #cea2ca;">:read-write</span>
+</code></pre>
 </div>
 </div>
 </div>
-<div id="outline-container-org47bc7f9" class="outline-2">
-<h2 id="org47bc7f9">Functions</h2>
-<div class="outline-text-2" id="text-org47bc7f9">
+<div id="outline-container-orgcff8dad" class="outline-2">
+<h2 id="orgcff8dad">Functions</h2>
+<div class="outline-text-2" id="text-orgcff8dad">
 <dl class="org-dl">
 <dt>current-directory : Proc [] String</dt><dd>Get the current working directory.</dd>
 
-<dt>set-current-directory : Proc [String] String</dt><dd>Set the current working directory.</dd>
+<dt>set-current-directory : Proc [String] FileError</dt><dd>Set the current working directory.</dd>
 
 <dt>open-file : Proc [String Mode] (Result File FileError)</dt><dd>Attempt to open a file at the provided path, and use the provided <code>Mode</code> to
 set the allowed operations (read, write or read and write).</dd>
@@ -257,7 +258,7 @@ messages.</dd>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-06-20 Sat 18:34</p>
+<p class="date">Created: 2026-11-28 Sat 10:09</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

@@ -14,7 +14,9 @@
 
 + [[file:filesystem/index.org][Filesystem]] :: For reading/writing files and traversing the filesystem.
 
-+ [[file:display/index.org][Display]] :: Interface to system window manager.  
++ [[file:network/index.org][Network]] :: For communicating over a network via IP(v4/v6) Sockets using UDP or TCP.
+
++ [[file:window/index.org][Window]] :: Interface to system window manager.  
 
 + [[file:foreign/index.org][Foreign]] :: Call functions and use types specified by other ABIs.
 

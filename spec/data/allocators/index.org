@@ -1,0 +1,22 @@
+#+html_head: <link rel="stylesheet" href="../../../doc-style.css" type="text/css"/>
+#+title: Data.Allocators
+#+options: num:nil toc:nil
+
+[[file:../index.org][up]]
+
+
+* Arena
+The =Arena= allocator 
+
+** Procedures
++ make-arena : Proc [Allocator U64] Arena ::
+  Create a new arena, whose backing memory is allocated from the provided
+  allocator, with the initial size being the provided size.
+
++ destroy-arena : Proc [Arena] Unit ::
+
+
++ reset-arena : Proc [Arena] Unit ::
+
+
++ adapt-arena : Proc [Arena] Allocator ::

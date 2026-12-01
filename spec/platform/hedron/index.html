@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-09-18 Fri 19:44 -->
+<!-- 2026-12-01 Tue 14:10 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>System.Hedron</title>
@@ -202,9 +202,9 @@
 <p>
 <a href="../index.html">up</a>
 </p>
-<div id="outline-container-orge14c09d" class="outline-2">
-<h2 id="orge14c09d">Errors</h2>
-<div class="outline-text-2" id="text-orge14c09d">
+<div id="outline-container-org98bbfd0" class="outline-2">
+<h2 id="org98bbfd0">Errors</h2>
+<div class="outline-text-2" id="text-org98bbfd0">
 <dl class="org-dl">
 <dt>ErrorCode : Type</dt><dd>This type is returned by functions which may encounter an error.</dd>
 
@@ -212,9 +212,9 @@
 </dl>
 </div>
 </div>
-<div id="outline-container-org49f1540" class="outline-2">
-<h2 id="org49f1540">Context</h2>
-<div class="outline-text-2" id="text-org49f1540">
+<div id="outline-container-org6d1bd54" class="outline-2">
+<h2 id="org6d1bd54">Context</h2>
+<div class="outline-text-2" id="text-org6d1bd54">
 <dl class="org-dl">
 <dt>Instance : Type</dt><dd>An instance represents global internal state needed by Hedron. From an API user
 perspective, instances have little use beyond creating devices and swapchains.</dd>
@@ -225,9 +225,9 @@ perspective, instances have little use beyond creating devices and swapchains.</
 </dl>
 </div>
 </div>
-<div id="outline-container-org502a279" class="outline-2">
-<h2 id="org502a279">Devices</h2>
-<div class="outline-text-2" id="text-org502a279">
+<div id="outline-container-org41dda68" class="outline-2">
+<h2 id="org41dda68">Devices</h2>
+<div class="outline-text-2" id="text-org41dda68">
 <dl class="org-dl">
 <dt>PhysicalDevice : Type</dt><dd>A physical device represents an actual, physical device in the compute (as the
 name implies). The only thing you can do with a physical device, however, is
@@ -273,9 +273,9 @@ slice needs to be freed by the caller.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org3a7b936" class="outline-2">
-<h2 id="org3a7b936">Windowing &amp; Swapchain</h2>
-<div class="outline-text-2" id="text-org3a7b936">
+<div id="outline-container-org6899063" class="outline-2">
+<h2 id="org6899063">Windowing &amp; Swapchain</h2>
+<div class="outline-text-2" id="text-org6899063">
 <dl class="org-dl">
 <dt>Surface : Type</dt><dd>A surface is a handle to a window that is usable by hedron as a render target.</dd>
 
@@ -315,9 +315,9 @@ image.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org3b4aa54" class="outline-2">
-<h2 id="org3b4aa54">Memory</h2>
-<div class="outline-text-2" id="text-org3b4aa54">
+<div id="outline-container-org8044aa1" class="outline-2">
+<h2 id="org8044aa1">Memory</h2>
+<div class="outline-text-2" id="text-org8044aa1">
 <p>
 These are functions for managing device memory, i.e. the memory of an attached
 device. These functions are intended to be called infrequently - client
@@ -410,9 +410,9 @@ shared range will be NULL.
 </dl>
 </div>
 </div>
-<div id="outline-container-org910fdc6" class="outline-2">
-<h2 id="org910fdc6">Textures</h2>
-<div class="outline-text-2" id="text-org910fdc6">
+<div id="outline-container-orgbf69a48" class="outline-2">
+<h2 id="orgbf69a48">Textures</h2>
+<div class="outline-text-2" id="text-orgbf69a48">
 <dl class="org-dl">
 <dt>Format : Type</dt><dd></dd>
 
@@ -486,11 +486,11 @@ to cleanup a texture heap.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org68e8d2e" class="outline-2">
-<h2 id="org68e8d2e">Pipeline</h2>
-<div class="outline-text-2" id="text-org68e8d2e">
+<div id="outline-container-org9edd5a8" class="outline-2">
+<h2 id="org9edd5a8">Pipeline</h2>
+<div class="outline-text-2" id="text-org9edd5a8">
 <dl class="org-dl">
-<dt>Cull : Type</dt><dd></dd>
+<dt>Cull : Type</dt><dd>The cull type is used to configure fa</dd>
 
 <dt>BlendOp : Type</dt><dd></dd>
 
@@ -512,10 +512,19 @@ to cleanup a texture heap.</dd>
   [<span style="color: #cea2ca;">.stencil-format</span> <span style="color: #eed891;">Maybe</span> <span style="color: #eed891;">Format</span>]
   [<span style="color: #cea2ca;">.colour-targets</span> <span style="color: #eed891;">Slice</span> <span style="color: #eed891;">ColourTarget</span>])
 </code></pre>
-</div></dd>
+</div>
 
-<dt>Pipeline : Type</dt><dd></dd>
+<p>
+Explanation of fields
+</p>
+<ul class="org-ul">
+<li>cull : determines which face winding type (from the perspective of the
+camera) is culled. Usually either clorkwise or counter-clockwise. See the
+<code>Cull</code> types for more detail.</li>
+</ul></dd>
 
+<dt>Pipeline : Type</dt><dd>Opaque handle over a GPU pipeline. This is used both for compute pipelines and
+raster pipelines.</dd>
 
 <dt>create-compute-pipeline : Proc [(Slice U32)] Pipeline)</dt><dd></dd>
 
@@ -524,31 +533,61 @@ to cleanup a texture heap.</dd>
 
 <dt>create-graphics-pipeline : Proc [(Enum 64 [:vertex-ir (Slice U32)] [:meshlet-ir (Slice U32)]) (Slice U32) RasterDescription] Pipeline</dt><dd></dd>
 
-<dt>destroy-pipeline : Proc [Pipeline] Unit</dt><dd></dd>
 
+<dt>destroy-pipeline : Proc [Pipeline] Unit</dt><dd>Destory either a compute or raster pipeline. Necessary cleanup once they are
+no longer needed.</dd>
 
-<dt>Semaphore : Type</dt><dd></dd>
+<dt>Semaphore : Type</dt><dd>A semaphore is a primitive used for GPU-CPU synchronization. Semaphores in
+Hedron are timeline semaphores, meaning that they are associated with an
+unsigned interger. This integer is only allowed to increase. To signal the
+semaphore, the GPU increments it to a specific value, and to wait on the
+semaphore, the CPU waits for it to reach a specific value.</dd>
 
-<dt>create-semaphore : Proc [U64] Semaphore</dt><dd></dd>
+<dt>create-semaphore : Proc [U64] Semaphore</dt><dd>Create a new semaphore for use with the <code>current-device</code>. The argument is the
+initial value of the semaphore.</dd>
 
-<dt>wait-semaphore : Proc [Semaphore U64] Unit</dt><dd></dd>
+<dt>wait-semaphore : Proc [Semaphore U64] Unit</dt><dd>The host (CPU) will until the provided semaphore's internal value reaches the
+provided value.</dd>
 
-<dt>destroy-semaphore : Proc [Semaphore] Unit</dt><dd></dd>
+<dt>destroy-semaphore : Proc [Semaphore] Unit</dt><dd>Cleanup. Indicates to hedron that any resources allocated to this semaphore
+can be freed up and reused.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org10e8446" class="outline-2">
-<h2 id="org10e8446">Commands</h2>
-<div class="outline-text-2" id="text-org10e8446">
+<div id="outline-container-org2cdfc5f" class="outline-2">
+<h2 id="org2cdfc5f">Commands</h2>
+<div class="outline-text-2" id="text-org2cdfc5f">
 <dl class="org-dl">
-<dt>CommandBuffer : Type</dt><dd></dd>
+<dt>CommandBuffer : Type</dt><dd>A command buffer represents a list of commands that will get executed on the
+CPU. All functions which add a command to this command buffer do very little
+when executed, instead simply appending them to the list. It is only at the
+point that submit-commands is called are these sent to the GPU for execution.</dd>
 
-<dt>start-recording : (Proc [] CommandBuffer)</dt><dd></dd>
+<dt>start-recording : (Proc [] CommandBuffer)</dt><dd>Creates a new command-buffer for the <code>current-device</code>.</dd>
 
-<dt>submit-commands : (Proc [(Slice CommandBuffer) Semaphore U64] Unit)</dt><dd></dd>
+<dt>submit-commands : (Proc [(Slice CommandBuffer) Semaphore U64] Unit)</dt><dd>Submits a list of command buffers to the <code>current-device</code>. Once the commands
+in all buffers are complete, the GPU will signal the provided semaphore by
+setting it to the provided value, if doing so would increment the semaphore's value.</dd>
 
-
-<dt>Stage : Type</dt><dd></dd>
+<dt>Stage : Type</dt><dd><p>
+When submitting commands to a command buffer, 
+</p>
+<div class="org-src-container">
+<pre class="src src-relic"><code>(<span style="color: #feb193;">Named</span> <span style="color: #eed891;">Stage</span> <span style="color: #eed891;">Flags</span>
+       <span style="color: #cea2ca;">:indirect</span>
+       <span style="color: #cea2ca;">:index-input</span>
+       <span style="color: #cea2ca;">:vertex</span>
+       <span style="color: #cea2ca;">:task</span>
+       <span style="color: #cea2ca;">:mesh</span>
+       <span style="color: #cea2ca;">:depth-stencil-tests</span>
+       <span style="color: #cea2ca;">:fragment</span>
+       <span style="color: #cea2ca;">:colour-output</span>
+       <span style="color: #cea2ca;">:compute</span>
+       <span style="color: #cea2ca;">:transfer</span>
+       <span style="color: #cea2ca;">:host</span>
+       :<span style="color: #c86d6d;">all</span>)
+</code></pre>
+</div></dd>
 
 <dt>Access : Type</dt><dd></dd>
 
@@ -580,6 +619,10 @@ to cleanup a texture heap.</dd>
 
 <dt>set-texture-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit)</dt><dd></dd>
 
+<dt>start-render-pass : (Proc [CommandBuffer RenderDescription] Unit)</dt><dd></dd>
+
+<dt>end-render-pass : (Proc [CommandBuffer] Unit)</dt><dd></dd>
+
 <dt>copy-memory : (Proc [CommandBuffer DeviceRange DeviceRange] Unit)</dt><dd></dd>
 
 <dt>copy-memory-to-texture : (Proc [CommandBuffer DeviceRange Texture TextureCopyDescription] Unit)</dt><dd></dd>
@@ -590,24 +633,34 @@ to cleanup a texture heap.</dd>
 
 <dt>dispatch-indirect : (All [A] Proc [CommandBuffer A DeviceRange] Unit)</dt><dd></dd>
 
-<dt>draw : (All [A] Proc [CommandBuffer A U32 U32 U32 U32] Unit)</dt><dd></dd>
+<dt>draw : (All [A] Proc [CommandBuffer A U32 U32 U32 U32] Unit)</dt><dd>Using the current pipeline and render-pass, both of which must have been set
+with <code>set-pipeline</code> and <code>set-render-pass</code>, respectively. The parameters are:
+<ul class="org-ul">
+<li>buffer : CommandBuffer - The command buffer this draw call is appended to</li>
+<li>args : A - The argument provided as push constants to the vertex and
+fragment shaders. Note that it is expected that the layout of A and the
+layout of the push constants match.</li>
+<li>nvertices : U64 - The number vertices to draw.</li>
+<li>ninstances : U64 - The number of instances to draw</li>
+<li>vertex-start : U64 - The index of the first vertex. For instance, if
+nvertices is 3 and vertex-start is 0, then in the shaders, gl_vertexIndex
+will be either 0, 1, or 2. If nvertices i 3 and vertex-start is 3, then it
+will range over 3, 4 and 5 instead.</li>
+<li>instance-start : Same as vertex-start, but for the instance.</li>
+</ul></dd>
 
 <dt>draw-indexed : (All [A] Proc [CommandBuffer A DeviceRange IndexType U32 U32 U32 U32 U32] Unit)</dt><dd></dd>
 
 <dt>draw-indirect : (All [A] Proc [CommandBuffer A DeviceRange U32 U32] Unit)</dt><dd></dd>
 
 <dt>draw-indexed-indirect : (All [A] Proc [CommandBuffer A DeviceRange IndexType DeviceRange U32 U32] Unit)</dt><dd></dd>
-
-<dt>start-render-pass : (Proc [CommandBuffer RenderDescription] Unit)</dt><dd></dd>
-
-<dt>end-render-pass : (Proc [CommandBuffer] Unit)</dt><dd></dd>
 </dl>
 </div>
 </div>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-09-18 Fri 19:44</p>
+<p class="date">Created: 2026-12-01 Tue 14:10</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

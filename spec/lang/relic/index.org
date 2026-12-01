@@ -1,6 +1,8 @@
 #+html_head: <link rel="stylesheet" href="../../../doc-style.css" type="text/css"/>
-#+title: Relic
+#+title: Lang.Relic
 #+options: num:nil toc:nil
+
+[[file:../index.org][up]]
 
 * About
 The 'Relic' module re-exports components from many other modules to

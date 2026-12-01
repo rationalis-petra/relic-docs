@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-19 Wed 14:37 -->
+<!-- 2026-12-01 Tue 13:53 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Data.Pointer</title>
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -201,21 +202,21 @@
 <p>
 <a href="../index.html">up</a>
 </p>
-<div id="outline-container-org1b69c86" class="outline-2">
-<h2 id="org1b69c86">Types</h2>
-<div class="outline-text-2" id="text-org1b69c86">
+<div id="outline-container-orgfda3f07" class="outline-2">
+<h2 id="orgfda3f07">Types</h2>
+<div class="outline-text-2" id="text-orgfda3f07">
 <dl class="org-dl">
 <dt>Ptr : Kind [Type] Type</dt><dd></dd>
 </dl>
 <div class="org-src-container">
-<pre class="src src-relic">  <span style="color: #feb193;">Named</span> <span style="color: #eed891;">Ptr</span> <span style="color: #feb193;">Family</span> [<span style="color: #eed891;">A</span>] <span style="color: #eed891;">Address</span>
-</pre>
+<pre class="src src-relic"><code>  <span style="color: #feb193;">Named</span> <span style="color: #eed891;">Ptr</span> <span style="color: #feb193;">Family</span> [<span style="color: #eed891;">A</span>] <span style="color: #eed891;">Address</span>
+</code></pre>
 </div>
 </div>
 </div>
-<div id="outline-container-orge57a030" class="outline-2">
-<h2 id="orge57a030">Functions</h2>
-<div class="outline-text-2" id="text-orge57a030">
+<div id="outline-container-org38af9aa" class="outline-2">
+<h2 id="org38af9aa">Functions</h2>
+<div class="outline-text-2" id="text-org38af9aa">
 <dl class="org-dl">
 <dt>get : All [A] Proc [(Ptr A) A]</dt><dd>Get the value at the address pointed to by the pointer.</dd>
 
@@ -241,9 +242,9 @@ it, as the memory is no longer valid when the function returns.</dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-orgbf62b36" class="outline-2">
-<h2 id="orgbf62b36">Instances</h2>
-<div class="outline-text-2" id="text-orgbf62b36">
+<div id="outline-container-org038b9bd" class="outline-2">
+<h2 id="org038b9bd">Instances</h2>
+<div class="outline-text-2" id="text-org038b9bd">
 <dl class="org-dl">
 <dt>delete-ptr : instance [A] {(Delete A)} (Delete (Ptr A))</dt><dd>Delete instance for a pointer. Assuming that the member type has a delete
 instance, this will first delete the value contained by the pointer, then
@@ -255,7 +256,7 @@ from the <code>current-allocator</code>.</dd>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-08-19 Wed 14:37</p>
+<p class="date">Created: 2026-12-01 Tue 13:53</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

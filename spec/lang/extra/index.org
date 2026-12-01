@@ -1,6 +1,8 @@
 #+html_head: <link rel="stylesheet" href="../../../doc-style.css" type="text/css"/>
-#+title: Extra
+#+title: Lang.Extra
 #+options: num:nil toc:nil
+
+[[file:../index.org][up]]
 
 * Macros
 - ann :: Convenience macro for declaring types.

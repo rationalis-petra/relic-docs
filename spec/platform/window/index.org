@@ -1,0 +1,75 @@
+#+html_head: <link rel="stylesheet" href="../../../doc-style.css" type="text/css"/>
+#+title: Platform.Window
+#+options: num:nil toc:nil
+
+[[file:../index.org][up]]
+
+* Types
++ Window : Type ::
+  Opaque handle to a system window.
+  
++ KeyMap : Type ::
+
+  
++ KeyState : Type ::
+
++ RawKey : Type ::
+  This type represents keys on a keyboard that may be pressed. They do not
+  account for modifiers, etc. For example, 
+
++ Key : Type ::
+  This represents not raw input, but instead a symbolic value of what a key
+  press represents, given the context of:
+  - Any modifier keys that are pressed (shift, alt, etc.)
+  - The current keymap
+
++ WindowMessage : Type ::
+  #+begin_src relic
+(Named WindowMessage Enum 64
+  [:resize U32 U32]
+  [:key-event RawKey U32 Bool]
+  [:modifier-key-event U32 U32 U32 U32]
+  [:keymap KeyMap])
+  #+end_src
+
+* Procedures
++ init : Proc [] (Result Unit Unit) ::
+  Initialized the window system. This must be called before all other window
+  system functions. 
+  
++ de-init : Proc [] Unit ::
+  De initialize the window system. Should be called once a program no longer
+  needs to make use of the window system. 
+  
++ create-window : Proc [String I32 I32] Window ::
+  Create a new window. Takes three arguments:
+  + name   : String - The window name.
+  + width  : I32 - The initial width of the window.
+  + height : I32 - The initial height of the window.
+  
++ destroy-window : Proc [Window] Unit ::
+  Destroy the window, closing it and releasing all associated resources.
+  
++ should-close : Proc [Window] Bool ::
+  Will return true if the window should close. This can be set in various ways,
+  e.g. by the user pressing the 'X' button, using a keybind to close the window,
+  etc. Specific factors are unique to the window system.
+  
++ poll-events : Proc [Window] (Slice WindowMessage) ::
+  Non-blocking, return a slice of window messages, representing events that have
+  occurred. Memory for the slice is allocated out of the =current-allocator=,
+  and is considered owned by the caller.
+
+  For more information about window messages, see the documentation for the
+  =WindowMessage= type above.
+  
++ create-keystate : Proc [KeyMap] KeyState ::
+
+  
++ destroy-keystate : Proc [KeyState] Unit ::
+
++ update-keystate : Proc [RawKey U32 Bool KeyState] Unit ::
+
++ update-keystate-modifier : Proc [U32 U32 U32 U32 KeyState] Unit ::
+  
++ get-key : Proc [RawKey KeyState] Key ::

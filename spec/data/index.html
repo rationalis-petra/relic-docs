@@ -3,7 +3,7 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-09 Sun 10:49 -->
+<!-- 2026-12-01 Tue 13:57 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Data</title>
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -203,10 +204,14 @@
 </p>
 
 <p>
-The Data Module contains
+The Data Module contains definitions for comon data structures and the
+algorithms that work on them.  
 </p>
 
 <dl class="org-dl">
+<dt><a href="allocators/index.html">Allocators</a></dt><dd>The allocators module contains implementations of different
+allocation algorithms.</dd>
+
 <dt><a href="pointer/index.html">Pointer</a></dt><dd>The pointer module contains the <code>Ptr</code> type, together with basic
 pointer operations (new, delete, get, set, etc.).</dd>
 
@@ -214,13 +219,17 @@ pointer operations (new, delete, get, set, etc.).</dd>
 in memory. It contains ways of accessing a specific element in the array,</dd>
 
 <dt><a href="list/index.html">List</a></dt><dd>The list module is used for dynamic, resizable lists of elements
-stored contiguously in memory, analagous to C++'s <code>vector</code> and Java's <code>ArrayList</code>.</dd>
-
-<dt><a href="maybe/index.html">Maybe</a></dt><dd>The maybe module is used to represent a generic container that my
-hold a value, or may hold nothing.</dd>
+stored contiguously in memory, analagous to C++'s <code>vector</code> and Java's
+<code>ArrayList</code>.</dd>
 
 <dt>Either</dt><dd>The either module is used to represent a generic container that
 can hold one of two alternatives.</dd>
+
+<dt>Result</dt><dd>The result module is like the either module, but with a specific
+intend to redurn values that may be a successful result (value) or an error.</dd>
+
+<dt><a href="maybe/index.html">Maybe</a></dt><dd>The maybe module is used to represent a generic container that my
+hold a value, or may hold nothing.</dd>
 
 <dt>Pair</dt><dd>The pair module is used to reprsent a generic container that holds 
 exactly two values of differing types.</dd>
@@ -233,7 +242,7 @@ utf-8 encoded bytes directly.</dd>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-08-09 Sun 10:49</p>
+<p class="date">Created: 2026-12-01 Tue 13:57</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

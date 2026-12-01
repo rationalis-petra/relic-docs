@@ -1,0 +1,519 @@
+#+html_head: <link rel="stylesheet" href="../../../doc-style.css" type="text/css"/>
+#+title: Platform.Network
+#+options: num:nil toc:nil
+
+[[file:../index.org][up]]
+
+* Types
+** Sockets
++ Socket :: A socket is an opaque handle representing a network endpoint.
+  The Family (IPv4 or IPv6) and Protocol (UDP or TCP) of a socket will affect
+  which operations are valid on that socket.
+
++ NetFamily :: 
+  #+begin_src relic
+Named NetFamily
+  Enum 8
+    :ipv4
+    :ipv6
+  #+end_src
+
++ NetProtocol :: 
+  #+begin_src relic
+Named NetProtocol
+  Enum 8
+    :udp
+    :tcp
+  #+end_src
+
++ NetAddress ::
+  #+begin_src relic
+Named NetAddress
+  Struct
+    [.port U16]
+    [.address Enum 8 [:ipv4 Tile 4 U8] [:ipv6 Tile 16 U8]]
+  #+end_src
+
++ MulticastGroup ::
+  #+begin_src relic
+Named MulticastGroup
+  Struct
+    [.group     NetAddress]
+    [.interface NetAddress]
+  #+end_src
+
++ SocketOptions ::
+  #+begin_src relic
+Named SocketOptions
+  Struct
+    [.reuse-address   Bool]
+    [.reuse-port      Bool]
+    [.reuse-broadcast Bool]
+    [.ipv6-only       Bool]
+    [.recv-buf-bytes  Maybe U32]
+    [.recv-buf-bytes  Maybe U32]
+  #+end_src
+
+** Ring and Tasks
++ CompletionRing ::
+  A completion ring is represents a queue to which network tasks, such as send,
+  receive etc. can be submitted, and from which the outcomes of those tasks can
+  be retrieved. A ring may handle multible simultaneous operations on
+  different sockets, or operations on the same socket. Note, however, that the
+  ring makes NO guarantees about which order submitted tasks run in. 
+
++ Task :: 
+  Task acts as an identifier for a single unique, asynchronous operation
+  submitted to the ring. Task is returned as a result of the =submit-*= family
+  of procedures on success.
+
++ RingOptions ::
+  #+begin_src relic
+Named RingOptions
+  Struct
+    [.queue-depth U32]
+  #+end_src
+
+** Errors and Return Values
++ NetError :: The error type of this module. All procedures which can error will
+  return some kind of =Result <val> NetError=
+  #+begin_src relic
+Named NetError
+  Enum 32
+    :invalid-argument
+    :unsupported
+    :no-memory
+    :queue-full
+    :cancelled
+    :connection-refused
+    :connection-reset
+    :connection-aborted
+    :not-connected
+    :already-connected
+    :address-in-use
+    :address-not-available
+    :network-unreachable
+    :host-unreachable
+    :timed-out
+    :end-of-file
+    :closed
+    :os
+  #+end_src
+
++ NetStatus :: 
+  NetStatus is a simple convenience wrapper around (Result Unit NetError),
+  returned by procedures that may error but otherwise have no useful results.
+
++ Completion ::
+  A completion is a structure representing a finished task. It consists of the
+  task id and any user data provided on task submission, together with a
+  'result' field.
+  #+begin_src relic
+Named Completion
+  Struct
+   [.task Task]
+   [.user_data U64]
+   [.result Enum 8
+       [:accept Socket NetAddress]
+       [:send U64]
+       [:receive U64]
+       [:send_to U64]
+       [:receive_from U64 NetAddress]
+       [:cancelled]
+       [:error NetError]])
+  #+end_src
+  
+* Constants
++ def ipv4-header-size 20 ::
+  The size of an IPv4 header, in bytes.
+
++ def ipv6-base-header-size 40 ::
+  The base size of an IPv6 header, in bytes. Note that IPv6 header sizes are
+  technically bounded only by the MTU, but very deep/nested headers are often
+  drop or limit packets with too many extensions.
+
++ def udp-header-size 8 ::
+  The size of a UDP header, in bytes.
+
++ def tcp-min-header-size 20 ::
+  The minimum of a TCP header, in bytes
+
++ def tcp-max-header-size 60 ::
+  The maximum of a TCP header, in bytes
+
+
+* Procedures
+** System
++ init : Proc [] (Result Unit NetError) :: 
+  Initializes global networking state and stores the allocator used for
+  internal tables and completion-tracking structures.
+  
+  *Special cases*:
+  - Calling twice :: Should be idempotent (return `Ok`
+    without resetting active sockets/rings or leaking state; if a different
+    allocator is passed, either ignore it or return `NetInvalidArgument`—do
+    not overwrite an active allocator mid-flight).
+  - Calling after `de-init` :: Valid and supported. Re-initializes
+    clean state and issues fresh handle generations so stale pre-teardown
+    `Socket` / `Ring` IDs are never mistakenly treated as live.
+  - Calling other procedures before init :: Fails safely with status
+    =:error :closed= (see NetError).
+
+
++ de-init : Proc [] Unit ::
+   Tears down gloabal networking state, releaseing OS resources and freeing
+   internal allocations.
+  
+   *Special cases*:
+   - Outstanding / in-flight Tasks :: Pending kernel/emulated operations are
+     aborted or cancelled during teardown; their caller-provided buffers are NOT
+     freed by the network layer, but callers must treat any in-flight buffers as
+     no longer owned by the ring once teardown begins. Do not expect further
+     completions after teardown.
+   - Open Sockets and Rings :: All active sockets and completion rings are 
+     closed/destroyed and their handles invalidated. Any subsequent calls using
+     old `Socket`, `Ring`, or `Task` IDs before a new `init_network_system`
+     should return an error (`NetClosed` or `NetInvalidArgument`).
+   - Calling when not initialized or calling twice :: Is a safe no-op
+
+
+** Socket Lifetime and Settings
++ open-socket : Proc [NetFamily NetProtocol SocketOptions] (Result Unit NetError) ::
+   Opens a new non-blocking/completion-capable socket and applies the specified
+   socket options.
+  
+   *Special Casess*:
+   - Exhausted socket table or OS descriptor limit :: Returns `Err` with
+     `NetNoMemory` or `NetOS`.
+
+   *Meaning of options*:
+   + reuse-address :: Allows binding a socket to a local address/port that is
+     still in `TIME_WAIT` (common for TCP servers restarting quickly after closing a
+     connection) or, on UDP sockets, allows multiple sockets on the same host to
+     bind to the same port when receiving multicast/broadcast datagrams.
+
+     *When to use* Almost always true for server/listener sockets and multicast
+     receivers.
+
+   + reuse-port :: Lets multiple sockets bind to the exact same IP + port
+     simultaneously. In modern systems, the kernel can load-balance incoming
+     TCP/UDP traffic across separate listening sockets/rings (great for
+     multi-ring/multi-thread designs).
+
+     *When to use* Optional performance/scaling knob when running multiple
+     listeners or rings on the same port. 
+
+     *Notes*: Best-effort / platform-dependent. Works reliably on mordern linux
+     systems, but not on Windows and older linux versions.
+
+   + broadcast :: Grants permission to send datagrams to an IPv4 broadcast
+     address (such as 255.255.255.255 or a subnet broadcast address like
+     192.168.1.255). 
+
+     *When to use* Set to true on UDP sockets that will call submit_send_to with
+     a broadcast destination. Not needed just to receive broadcast packets bound
+     to 0.0.0.0:<port>. 
+
+     *Notes*: Applies to IPv4 UDP (ProtocolUDP + FamilyIPv4). The option will
+     be ignored for other socket types.
+
+   + tcp-nodelay :: Disables Nagle's algorithm, which otherwise holds back
+     small outbound TCP segments to coalesce them into larger packets until an
+     ACK arrives or enough data accumulates.
+
+     *When to use* Set to true for low-latency, request/response, gaming, or RPC
+     traffic where waiting for Nagle coalescing adds noticeable delay. Leave
+     false only if you intentionally rely on Nagle batching for small writes.
+
+     *Note*: Ignored for UDP sockets.
+
+   + ipv6-only :: Controls whether a FamilyIPv6 socket is restricted strictly to
+     IPv6 traffic (true) or can also accept/send IPv4-mapped IPv6 addresses like
+     ::ffff:127.0.0.1 (false).
+
+     *When to use* Set true when you want clean separation between an IPv6
+     socket and a separate IPv4 socket bound to the same port (especially
+     portable across OSes where the default IPV6_V6ONLY value differs). 
+
+     *Note* Default behavior varies by OS and sysctl configuration (for example,
+     Windows often defaults IPV6_V6ONLY to enabled on dual-stack sockets, while
+     Linux may allow dual-stack depending on net.ipv6.bindv6only). Setting it
+     explicitly avoids surprise behavior.
+
+   + receive-buffer-bytes :: Requests a custom kernel receive buffer size in
+     bytes for the socket. When None, the socket keeps the OS default
+     buffer sizing (which on Linux can auto-tune dynamically). 0 is treated as
+     an invalid argument and will return a =NetInvalidArg=.
+
+     *When to use*: Use Some(bytes) when you know your workload needs larger
+     buffers for high-bandwidth/high-BDP streams or smaller buffers to cap
+     per-socket memory when opening many sockets.
+
+     Platform nuance: The kernel often doubles the requested value internally
+     for bookkeeping overhead and caps it against system max limits, so the
+     actual buffer size may differ slightly from what you requested.
+
+   + send-buffer-bytes :: Requests a custom kernel receive or send buffer size
+     in bytes for the socket. When None, the socket keeps the OS default buffer
+     sizing (which on Linux can auto-tune dynamically). 0 is treated as an
+     invalid argument and will return an =:invalid-arg= error.
+
+     *When to use*: Use Some(bytes) when you know your workload needs larger
+     buffers for high-bandwidth/high-BDP streams or smaller buffers to cap
+     per-socket memory when opening many sockets.
+
+     *Note*: The kernel often doubles the requested value internally
+     for bookkeeping overhead and caps it against system max limits, so the
+     actual buffer size may differ slightly from what you requested.
+
+
++ close-socket : Proc [Socket] (Result Unit NetError) ::
+   Closes a socket and invalidates its Socket handle. Invalidated Sockets will
+   return an =:invalid-arg= error when attempting to use them in procedures.
+  
+   *Special Cases*:
+   - *In-flight Tasks on the socket:* Closing the underlying OS handle cancels or
+     completes pending operations on that socket with =:cancelled= or
+     =:closed= (or drops them if the ring is torn down). Caller buffers
+     remain caller-owned once the corresponding completion is drained.
+   - *Closing an already-closed or invalid socket:* Returns either
+     =:closed= or =:invalid_argument=.
+
+
++ socket-bind : Proc [Socket NetAddress] (Result Unit NetError) ::
+  Binds a socket to a local IPv4 or IPv6 address and port. If the port of
+  =NetAddress= is 0, then it lets the address pick an ephemeral port.
+  
+  *Special Cases*:
+  - If the socket family (ipv4/6) and address family are mismatced, then
+    the =:invalid-argument= error is returned.
+  - Binding an already-bound socket or closed handle will return either the
+    =:invalid-argument= or =:closed=.
+
+
++ socket-listen : Proc [Socket I32] (Result Unit NetError) ::
+  Marks a bound TCP socket as passive/listening for incoming connections. The
+  second parameter (I32) is a hint to the the pending connections / queue length.
+
+  *Special Cases*:
+  - When the Socket's family is UDP will return the =:unsupported= error.
+  - When ~backlog <= 0~ or the socket is unbound, will returns
+    =:invalid-argument= or =:os= error.
+
+
++ socket-local-address : Proc [Socket] (Result NetAddress NetError) ::
+  Queries the local bound address of a socket (useful after binding to port 0).
+
+  *Special Cases:*
+  - Unbound socket: May return a zero/unspecified address (=0.0.0.0:0` o=
+    =[::]:0=) or an error depending on OS; closed/invalid sockets return an
+    error.
+
+
++ socket-peer-address : Proc [Socket] (Result NetAddress NetError) ::
+  Queries the connected remote peer address of a socket.
+
++ socket-send-buffer-size : Proc [Socket] (Result U32 NetError) ::
+  Queries the kernel's actual send buffer size for the socket, in bytes.
+
++ socket-receive-buffer-size : Proc [Socket] (Result U32 NetError) ::
+  Queries the kernel's actual receive buffer size for the socket, in bytes.
+
++ query-mtu : Proc [Socket NetAddress] (Result U32 NetError) ::
+  Queries the raw (Layer-3 IP-level, excluding Layer-2 frame overhead) MTU in
+  bytes for traffic from `sock` toward `dest`.
+
+  This function will fail if the socket and address have mismatching families
+  (IPv4/IPv6). Because this actually queries the route taken to a destination,
+  the procedure may also fail due to networking errors, e.g. if the host is
+  unreachable.
+ 
+  *Note*: The returned value is raw, meaning that it has not accounted for the
+  extra space that will be taken up by IP and TCP/UDP headers. To calculate the
+  maxumum payload for a function like =submit-send-to=, subtract IP + UDP/TCP
+  header sizes.
+  
+** Multicast Procedures
+    
++ multicast-join : Proc [Socket MulticastGroup] (Result Unit NetError) ::
+  Joins a multicast group on a UDP socket so it can receive datagrams sent to
+  the multicast group. The local interface on the multicast group is optional;
+  set the interface address to all 0's if it is not wanted.
+ 
+  *Special Cases*:
+  - If the socket is not a UDP socket or the multicast group address family
+    (IPv4/6) does not match the socket's address family, then returns either the 
+    =:invalid-argument= or =:unsupported= errors.
+  - Joining the same group/interface twice on the same socket will return an
+    =:address-in-use= , =:address-not-available= or =:os= error depending on OS
+    socket behavior.
+
++ multicast-leave : Proc [Socket MulticastGroup] (Result Unit NetError) ::
+  Leaves a previously joined multicast group on a UDP socket. The local
+  interface on the multicast group is optional; set the interface address to all
+  0's if it is not wanted. 
+ 
+  *Special Cases*:
+  - Closing the socket automatically drops group memberships for that socket;
+    calling =multicast-leave= after =close-socket= returns the =:closed= error.
+
+
++ multicast-set-hops : Proc [Socket U8] (Result Unit NetError) ::
+  Sets outbound multicast TTL for IPv4 sockets, and hop limit on IPv6 sockets.
+
+
++ multicast-set-loopback : Proc [Socket Bool] (Result Unit NetError) ::
+  Enables or disables local loopback of outbound multicast packets on the
+  socket. If enabling (pass =:true=), then the socket will receive locally sent
+  multicast packets, and disabling it (pass =:false) will suppress these local
+  packets.
+
+
++ multicast-set-interface : Proc [Socket NetAddress] (Result Unit NetError) ::
+  Selects the outbound network interface used when sending multicast datagrams.
+ 
+  *Special Cases*:
+  - If the interface address is unreachable or non-existent then the procedure
+    will return =:net-address-not-available=
+  - If the address's family (IPv4/IPv6) mismatches the socket family, then will
+    return the =:invalid-argument= error.
+
+** Completion Ring: Submitting and Receiving Tasks
+The primary utility in this group is the =submit-*= family of functions. Each
+will submit a task to a CompletionRing, while the complementary
+=completion-ring-wait= will receive information about completed tasks. Because
+task completion is nondeterministic; i.e. there is no guaranteed ordering, there
+are two ways to relate completed and submitted tasks:
+1. All =submit-*= functions return a =Task= handle, which is a unique value. Two
+   =Tasks= can be compared for equality, allowing the callee to relate submitted
+   and completed tasks.
+2. All =submitc*= functions take a U64 as argument. This value does not affect
+   the task in any way, but when the task is complete, a copy of this value is
+   returned together with the task id and the result of that task. This can be
+   more efficient that, e.g. storing such information in a hash-table keyed by
+   =Task= handles.
+
+
++ create-completion-ring : Proc [RingOptions] (Result CompletionRing NetError) ::
+  Creates a completion ring used to submit async socket tasks and receive
+  NetCompletion events.
+ 
+  *Special Cases*:
+  - Kernel/platform ring limit reached or queue-depth too large: Returns
+    the =:no-memory= or =:os= errors.
+
++ destory-completion-ring : Proc [CompletionRing] (Result Unit NetError) ::
+  Destroys a completion ring and invalidates its Ring handle.
+ 
+  *Note*: Outstanding tasks still in flight on the ring are abandoned/cancelled
+  as the ring is torn down; do not call =completion-ring-wait= on the ring
+  afterward.
+
++ flush-ring : Proc [CompletionRing] (Result Unit NetError) ::
+  Submits/flushes queued operations on the ring to the underlying OS/backend.
+ 
+  *Note*: This proc is optional when calling =completion-ring-wait= with waiting/blocking
+    parameters, but useful to push pending submissions immediately without
+    waiting for completions.
+
++ submit-accept : Proc [CompletionRing Socket U64] (Result Unit NetError) ::
+  Submits an asynchronous accept task on a listening TCP socket.
+
+  An accept task will wait for an incoming TCP connection on the listening
+  socket. On success, the completion will have a new socket handle (representing
+  a connection to the client) and the address of the client. 
+ 
+  *Note*: The socket is must be listening or the task will fail (either
+  immediately or the completion will return an error).
+  
++ submit-connect : Proc [CompletionRing Socket NetAddress U64] (Result Unit NetError) ::
+  Submits an asynchronous connect operation on a socket to remote. 
+
+  A connection task will attempt to initiate an outbound connection from the
+  socket to the provided address. If the socket is a UDP socket, then it will
+  associate a default peer. The task will remain in-flight until the handshake
+  succeeds, is refused, times out or is cancelled.
+
+  The returned Completion value contains no special payload - just the Task and
+  provided user data (U64).
+
++ submit-send : Proc [CompletionRing Socket (Slice U8) U64] (Result Unit NetError) ::
+  Submits an asynchronous send of the provided buffer on a connected socket.
+
+  This writes bytes from the provided buffer (=Slice U8=) onto the connected
+  socket stream (may be TCP or UDP). The buffer may be read by the operating
+  system at any point until the task completes, so should not be modified until
+  then.
+ 
+  *Note*: When a send has completed, the completion will as part of the payload
+  have a =U64= representing the number of bytes successfully send. If is
+  expected that this may often be less than the size of the buffer, and the
+  caller is responsible for slicing up and re-sending the remaining bytes.
+  
++ submit-receive : Proc [CompletionRing Socket (Slice U8) U64] (Result Unit NetError) ::
+  Submits an asynchronous receive into the provided on a socket.
+ 
+  This writes bytes received over the remote connection into the provided buffer
+  (=Slice U8=) from the connected socket stream (may be TCP or UDP). The buffer
+  may be written to by the operating system at any point until the task
+  completes - the buffer should not be used until the task completes.
+ 
+  *Special Cases*:
+  - Clean TCP peer shutdown (FIN): Completes with a successful =:receive=
+    completion, with the number of bytes read being 0.
+  - If the buffer's pointer is NULL or it has size 0, this function will return
+    an =:invalid-argument= error.
+
++ submit-sendto : Proc [CompletionRing Socket (Slice U8) NetAddress U64] (Result Unit NetError) ::
+  Submits an asynchronous datagram send of the buffer to the address.
+
+  The socket must use the UDP protocol, and this procedure will work with
+  unicast, IPv4 broadcast, or multicast.
+
+  *Special Cases*:
+  - If the datagram (buffer size) is larger than MTU (Maximum Transmission Unit)
+    or socket send buffer, then this procedure may fail with =:no-memory= or
+    =:invalid-argument=.
+    TODO: add ways to get the MTU + buffer size!
+  
++ submit-receive-from : Proc [CompletionRing Socket (Slice U8) U64] (Result Unit NetError) ::
+  Submits an asynchronous datagram receive into the buffer, returning the
+  sender address inside the resulting completion.
+  
+  The socket must be using the UDP protocol, and the buffer should not be used
+  until the task is complete.
+ 
+  *Special Cases*:
+  - If receiving a datagram larger than the buffer length, then the excess bytes
+    may be truncated by the OS.
+  - If the buffer's pointer is NULL or it has size 0, this function will return
+    an =:invalid-argument= error.
+  
++ submit-cancel : Proc [Socket Task U64] (Result Unit NetError) ::
+  Requests cancellation of an in-flight Task.
+ 
+  *Notes*: To be useful there must be a race between cancel and completion -
+  this means that the task may be already finished or finishing concurrently.
+  Therefore, even if cancel is sent, the task may still complete with its normal
+  event (=:send= / =:receive= / =:error=, etc.) rather than with the
+  =:cancelled= status.
+
++ completion-ring-wait : Proc [CompletionRing (Slice Completion) U32 I32] (Result U64 NetError) ::
+  Waits for and pops completed tasks from the completion ring into the provided
+  buffer (=Slice Completion=).
+
+  The two int parameters are, in turn:
+  - *min-completions* : The minimum number of completions to wait for before
+    returning (~0~ = non-blocking drain of currently available completions).
+  - *timeout-ms* : Wait timeout in milliseconds: ~-1~ will block indefinitely until
+    min-completions (or an error/signal) occurs; ~0~ will not block and ~>0~ will
+    wait up to the provided amound. 
+ 
+  *Special Cases*:
+  - If the buffer has a null pointer or 0 len, then this will return the
+    =:invalid-argument= error.
+  - If =min-completions > out-buffer.len=, then the procedure will still wait on
+    the =min-completions=, but will only populate the buffer to capacity.
+  - If the timeout expires before =min-completions= arrive, then the procedure
+    will not error. The procedure always returns the number of successful
+    completions on success.

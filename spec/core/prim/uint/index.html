@@ -3,10 +3,10 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-19 Wed 16:38 -->
+<!-- 2026-12-01 Tue 13:45 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Num.(U8 U16 U32 U64)</title>
+<title>Core.Prim.(U8 U16 U32 U64)</title>
 <meta name="author" content="Connor Fynn Redfern" />
 <meta name="generator" content="Org Mode" />
 <style type="text/css">
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -197,17 +198,27 @@
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Num.(U8 U16 U32 U64)</h1>
+<h1 class="title">Core.Prim.(U8 U16 U32 U64)</h1>
 <p>
 <a href="../index.html">up</a>
 </p>
-<div id="outline-container-org6dcb35b" class="outline-2">
-<h2 id="org6dcb35b">Types</h2>
-</div>
 
-<div id="outline-container-org339cefb" class="outline-2">
-<h2 id="org339cefb">Functions</h2>
-<div class="outline-text-2" id="text-org339cefb">
+<p>
+The primitive unsigned integer modules contain the basic (primitive) procedures
+for handling unsigned integers. These modules are not imported by default;
+rather the modules in the <a href="../../../num/index.html">num</a> module are.
+</p>
+<div id="outline-container-orgc141d64" class="outline-2">
+<h2 id="orgc141d64">Types</h2>
+<div class="outline-text-2" id="text-orgc141d64">
+<p>
+Each unsigned integer module contains its relevant type, i.e. U8, U16, U32 or U64.
+</p>
+</div>
+</div>
+<div id="outline-container-org3479bdc" class="outline-2">
+<h2 id="org3479bdc">Functions</h2>
+<div class="outline-text-2" id="text-org3479bdc">
 <dl class="org-dl">
 <dt>(- a b)</dt><dd>return a - b, i.e. b subtracted from a</dd>
 <dt>(+ a b)</dt><dd>return a + b, i.e. b added to a</dd>
@@ -238,7 +249,7 @@ the endianness of an integer for serialization/deserialization.</dd>
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-08-19 Wed 16:38</p>
+<p class="date">Created: 2026-12-01 Tue 13:45</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

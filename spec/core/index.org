@@ -1,5 +1,5 @@
 #+html_head: <link rel="stylesheet" href="../../doc-style.css" type="text/css"/>
-#+title: Relic Spec - Libraries
+#+title: Core
 #+options: num:nil toc:nil
 
 [[file:../index.org][up]]
@@ -8,8 +8,6 @@
   constructors, reflection utilities etc.
 
 + [[file:prim/index.org][Prim]] :: Operations on primitive types
-
-+ [[file:foreign/index.org][Foreign]] :: Foreign Function Interface
 
 + [[file:foreign/index.org][Foreign]] :: Foreign Function Interface
 

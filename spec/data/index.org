@@ -4,7 +4,11 @@
 
 [[file:../index.org][up]]
 
-The Data Module contains
+The Data Module contains definitions for comon data structures and the
+algorithms that work on them.  
+
++ [[file:allocators/index.org][Allocators]] :: The allocators module contains implementations of different
+  allocation algorithms.
 
 + [[file:pointer/index.org][Pointer]] :: The pointer module contains the =Ptr= type, together with basic
   pointer operations (new, delete, get, set, etc.). 
@@ -13,13 +17,17 @@ The Data Module contains
   in memory. It contains ways of accessing a specific element in the array, 
 
 + [[file:list/index.org][List]] :: The list module is used for dynamic, resizable lists of elements
-  stored contiguously in memory, analagous to C++'s =vector= and Java's =ArrayList=.
-
-+ [[file:maybe/index.org][Maybe]] :: The maybe module is used to represent a generic container that my
-  hold a value, or may hold nothing.
+  stored contiguously in memory, analagous to C++'s =vector= and Java's
+  =ArrayList=.
 
 + Either :: The either module is used to represent a generic container that
   can hold one of two alternatives.
+
++ Result :: The result module is like the either module, but with a specific
+  intend to redurn values that may be a successful result (value) or an error. 
+
++ [[file:maybe/index.org][Maybe]] :: The maybe module is used to represent a generic container that my
+  hold a value, or may hold nothing.
 
 + Pair :: The pair module is used to reprsent a generic container that holds 
   exactly two values of differing types.

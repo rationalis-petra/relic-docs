@@ -3,10 +3,10 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2026-08-04 Tue 09:13 -->
+<!-- 2026-12-01 Tue 13:33 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Kernel</title>
+<title>Core.Kernel</title>
 <meta name="author" content="Connor Fynn Redfern" />
 <meta name="generator" content="Org Mode" />
 <style type="text/css">
@@ -57,6 +57,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -71,7 +72,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -197,17 +198,17 @@
 </head>
 <body>
 <div id="content" class="content">
-<h1 class="title">Kernel</h1>
+<h1 class="title">Core.Kernel</h1>
 <p>
 <a href="../index.html">up</a>
 </p>
-<div id="outline-container-org012c40a" class="outline-2">
-<h2 id="org012c40a">Types</h2>
+<div id="outline-container-org8bbc0ba" class="outline-2">
+<h2 id="org8bbc0ba">Types</h2>
 </div>
 
-<div id="outline-container-orge7bd57c" class="outline-2">
-<h2 id="orge7bd57c">Syntactic Terms/Formers</h2>
-<div class="outline-text-2" id="text-orge7bd57c">
+<div id="outline-container-org66ce047" class="outline-2">
+<h2 id="org66ce047">Syntactic Terms/Formers</h2>
+<div class="outline-text-2" id="text-org66ce047">
 <p>
 def :: Define a new value. Can only be used as a toplevel term in a module.
  When defining procedures with <code>proc</code>, the procedure may refer to its own name
@@ -222,9 +223,9 @@ Format: <code>(def &lt;name&gt; &lt;value&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">def</span> x <span style="color: #0D9C94;">10</span>)
-(<span style="color: #9d81ba;">def</span> sum-to <span style="color: #9d81ba;">proc</span> [x] <span style="color: #9d81ba;">if</span> (&lt; x <span style="color: #0D9C94;">1</span>) x (+ x (sum-to (- x <span style="color: #0D9C94;">1</span>)))))
-</pre>
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">def</span> x <span style="color: #cea2ca;">10</span>)
+(<span style="color: #c86d6d;">def</span> sum-to <span style="color: #c86d6d;">proc</span> [x] <span style="color: #c86d6d;">if</span> (&lt; x <span style="color: #cea2ca;">1</span>) x (+ x (sum-to (- x <span style="color: #cea2ca;">1</span>)))))
+</code></pre>
 </div>
 
 <dl class="org-dl">
@@ -244,21 +245,21 @@ Format: <code>(import &lt;import-clause&gt;*)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">import</span>
-  (data<span style="color: #7CF083;">.list</span> :<span style="color: #9d81ba;">all</span>)
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">import</span>
+  (data<span style="color: #cea2ca;">.list</span> :<span style="color: #c86d6d;">all</span>)
 
-  (data<span style="color: #7CF083;">.string</span> <span style="color: #7CF083;">:as</span> str)
+  (data<span style="color: #cea2ca;">.string</span> <span style="color: #cea2ca;">:as</span> str)
 
-  (data<span style="color: #7CF083;">.pointer</span> <span style="color: #7CF083;">:only</span> (new delete))
+  (data<span style="color: #cea2ca;">.pointer</span> <span style="color: #cea2ca;">:only</span> (new delete))
 
-  platform<span style="color: #7CF083;">.terminal</span>)
-</pre>
+  platform<span style="color: #cea2ca;">.terminal</span>)
+</code></pre>
 </div></dd>
 </dl>
 </div>
-<div id="outline-container-orgb33eca5" class="outline-3">
-<h3 id="orgb33eca5">Create and Consume Values</h3>
-<div class="outline-text-3" id="text-orgb33eca5">
+<div id="outline-container-org616e498" class="outline-3">
+<h3 id="org616e498">Create and Consume Values</h3>
+<div class="outline-text-3" id="text-org616e498">
 <dl class="org-dl">
 <dt>proc</dt><dd><p>
 Create a new procedure (function). Procedures are anonymous functions
@@ -286,18 +287,18 @@ Format: <code>(proc {(&lt;arg&gt; &lt;Type&gt;)*}? [&lt;&lt;arg&gt; | (&lt;arg&g
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #454459;">;; </span><span style="color: #454459;">write a string to the console  
-</span>(<span style="color: #9d81ba;">proc</span> [x] (write-string x))
+<pre class="src src-relic"><code><span style="color: #84686E;">;; </span><span style="color: #84686E;">write a string to the console  
+</span>(<span style="color: #c86d6d;">proc</span> [x] (write-string x))
 
-<span style="color: #454459;">;; </span><span style="color: #454459;">do 3 + 7
-</span>((<span style="color: #9d81ba;">proc</span> [x] (+ x <span style="color: #0D9C94;">7</span>)) <span style="color: #0D9C94;">3</span>)
+<span style="color: #84686E;">;; </span><span style="color: #84686E;">do 3 + 7
+</span>((<span style="color: #c86d6d;">proc</span> [x] (+ x <span style="color: #cea2ca;">7</span>)) <span style="color: #cea2ca;">3</span>)
 
-<span style="color: #454459;">;; </span><span style="color: #454459;">square an integer
-</span>(<span style="color: #9d81ba;">proc</span> [(x <span style="color: #62D2DB;">I64</span>)] (* x x))
+<span style="color: #84686E;">;; </span><span style="color: #84686E;">square an integer
+</span>(<span style="color: #c86d6d;">proc</span> [(x <span style="color: #eed891;">I64</span>)] (* x x))
 
-<span style="color: #454459;">;; </span><span style="color: #454459;">square any value implementing the num trait 
-</span>(<span style="color: #9d81ba;">all</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">proc</span> {(num (<span style="color: #62D2DB;">Num</span> <span style="color: #62D2DB;">A</span>))} [(x <span style="color: #62D2DB;">A</span>)] (num<span style="color: #7CF083;">.</span>* x x))
-</pre>
+<span style="color: #84686E;">;; </span><span style="color: #84686E;">square any value implementing the num trait 
+</span>(<span style="color: #c86d6d;">all</span> [<span style="color: #eed891;">A</span>] <span style="color: #c86d6d;">proc</span> {(num (<span style="color: #eed891;">Num</span> <span style="color: #eed891;">A</span>))} [(x <span style="color: #eed891;">A</span>)] (num<span style="color: #cea2ca;">.</span>* x x))
+</code></pre>
 </div></dd>
 
 <dt>all</dt><dd><p>
@@ -314,10 +315,10 @@ Format: <code>(all [&lt;arg&gt;*] ,&lt;body&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">all</span> [<span style="color: #62D2DB;">A</span>] memory<span style="color: #7CF083;">.alloc</span> (size-of <span style="color: #62D2DB;">A</span>))
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">all</span> [<span style="color: #eed891;">A</span>] memory<span style="color: #cea2ca;">.alloc</span> (size-of <span style="color: #eed891;">A</span>))
 
-(<span style="color: #9d81ba;">all</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">proc</span> [(x <span style="color: #62D2DB;">A</span>)] x)
-</pre>
+(<span style="color: #c86d6d;">all</span> [<span style="color: #eed891;">A</span>] <span style="color: #c86d6d;">proc</span> [(x <span style="color: #eed891;">A</span>)] x)
+</code></pre>
 </div></dd>
 
 <dt>macro</dt><dd><p>
@@ -334,9 +335,10 @@ apply a procedure <code>p</code> to arguments <code>a b c</code> is the same as 
 however, if <code>p</code> is not a procedure but is rather a macro or term-former, then
 then <code>apply</code> will produce a type error.</dd>
 
-<dt>array</dt><dd><p>
-Create a new array value, i.e. collection of values of the same type
-laid out contiguously in memory. Arrays may be multidimensional. 
+<dt>tile</dt><dd><p>
+Create a new tile value, i.e. collection of values of the same type
+laid out contiguously in memory. Tiles may be multidimensional, and are
+intended primarily to constrain code such that SIMD codegeneration is much easier. 
 </p>
 
 <p>
@@ -347,15 +349,15 @@ Format: <code>(array {n m ...}? [[a b c] [d e f] ...])</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #454459;">;; </span><span style="color: #454459;">1D array, with dimension
-</span>(array {<span style="color: #0D9C94;">4</span>} [<span style="color: #0D9C94;">3</span> <span style="color: #0D9C94;">7</span> <span style="color: #0D9C94;">1</span> <span style="color: #0D9C94;">9</span>])
+<pre class="src src-relic"><code><span style="color: #84686E;">;; </span><span style="color: #84686E;">1D tile, with explicit dimension
+</span>(tile {<span style="color: #cea2ca;">4</span>} [<span style="color: #cea2ca;">3</span> <span style="color: #cea2ca;">7</span> <span style="color: #cea2ca;">1</span> <span style="color: #cea2ca;">9</span>])
 
-<span style="color: #454459;">;; </span><span style="color: #454459;">1D array, without dimension
-</span>(array [#a #b #c])
+<span style="color: #84686E;">;; </span><span style="color: #84686E;">1D tile, without explicit dimension
+</span>(tile [#a #b #c])
 
-<span style="color: #454459;">;; </span><span style="color: #454459;">2D array, leftmost number in dimension is size of outermost array
-</span>(array {<span style="color: #0D9C94;">3</span> <span style="color: #0D9C94;">2</span>} [[<span style="color: #0D9C94;">1</span> <span style="color: #0D9C94;">2</span>] [<span style="color: #0D9C94;">3</span> <span style="color: #0D9C94;">4</span>] [<span style="color: #0D9C94;">5</span> <span style="color: #0D9C94;">6</span>]])
-</pre>
+<span style="color: #84686E;">;; </span><span style="color: #84686E;">2D tile, leftmost number in dimension is size of outermost range
+</span>(tile {<span style="color: #cea2ca;">3</span> <span style="color: #cea2ca;">2</span>} [[<span style="color: #cea2ca;">1</span> <span style="color: #cea2ca;">2</span>] [<span style="color: #cea2ca;">3</span> <span style="color: #cea2ca;">4</span>] [<span style="color: #cea2ca;">5</span> <span style="color: #cea2ca;">6</span>]])
+</code></pre>
 </div></dd>
 
 <dt>struct</dt><dd><p>
@@ -370,11 +372,11 @@ Format: <code>(struct &lt;Type&gt;? [.name val] [.name val] ...)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">struct</span> [<span style="color: #7CF083;">.x</span> <span style="color: #0D9C94;">37</span>] [<span style="color: #7CF083;">.y</span> <span style="color: #0D9C94;">10</span>] [<span style="color: #7CF083;">.z</span> <span style="color: #0D9C94;">32</span>])
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">struct</span> [<span style="color: #cea2ca;">.x</span> <span style="color: #cea2ca;">37</span>] [<span style="color: #cea2ca;">.y</span> <span style="color: #cea2ca;">10</span>] [<span style="color: #cea2ca;">.z</span> <span style="color: #cea2ca;">32</span>])
 
-(<span style="color: #9d81ba;">def</span> <span style="color: #62D2DB;">Range</span> <span style="color: #9d81ba;">Struct</span> [<span style="color: #7CF083;">.start</span> <span style="color: #62D2DB;">F32</span>] [<span style="color: #7CF083;">.end</span> <span style="color: #62D2DB;">F32</span>])
-(<span style="color: #9d81ba;">struct</span> <span style="color: #62D2DB;">Range</span> [<span style="color: #7CF083;">.start</span> <span style="color: #0D9C94;">1</span>.<span style="color: #0D9C94;">5</span>] [<span style="color: #7CF083;">.end</span> <span style="color: #0D9C94;">7</span>.<span style="color: #0D9C94;">34</span>])
-</pre>
+(<span style="color: #c86d6d;">def</span> <span style="color: #eed891;">Range</span> <span style="color: #feb193;">Struct</span> [<span style="color: #cea2ca;">.start</span> <span style="color: #eed891;">F32</span>] [<span style="color: #cea2ca;">.end</span> <span style="color: #eed891;">F32</span>])
+(<span style="color: #c86d6d;">struct</span> <span style="color: #eed891;">Range</span> [<span style="color: #cea2ca;">.start</span> <span style="color: #cea2ca;">1</span>.<span style="color: #cea2ca;">5</span>] [<span style="color: #cea2ca;">.end</span> <span style="color: #cea2ca;">7</span>.<span style="color: #cea2ca;">34</span>])
+</code></pre>
 </div></dd>
 
 <dt>.</dt><dd><p>
@@ -389,10 +391,10 @@ Format: <code>(val.field)</code> or <code>(.field val)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #7CF083;">.x</span> (<span style="color: #9d81ba;">struct</span> [<span style="color: #7CF083;">.x</span> <span style="color: #0D9C94;">37</span>] [<span style="color: #7CF083;">.y</span> <span style="color: #0D9C94;">10</span>]))
+<pre class="src src-relic"><code>(<span style="color: #cea2ca;">.x</span> (<span style="color: #c86d6d;">struct</span> [<span style="color: #cea2ca;">.x</span> <span style="color: #cea2ca;">37</span>] [<span style="color: #cea2ca;">.y</span> <span style="color: #cea2ca;">10</span>]))
 
-(point<span style="color: #7CF083;">.x</span>)
-</pre>
+(point<span style="color: #cea2ca;">.x</span>)
+</code></pre>
 </div></dd>
 
 <dt>:</dt><dd><p>
@@ -404,8 +406,8 @@ Format: <code>:val</code> or <code>Type:val</code> or <code>(:val &lt;arg1&gt; .
 </p>
 
 <div class="org-src-container">
-<pre class="src src-relic">
-</pre>
+<pre class="src src-relic"><code>
+</code></pre>
 </div></dd>
 
 <dt>match</dt><dd><p>
@@ -420,14 +422,14 @@ Format: <code>(match value [pattern body] ...)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #454459;">;; </span><span style="color: #454459;">Define a simple enum type with two variants
-</span>(<span style="color: #9d81ba;">def</span> <span style="color: #62D2DB;">Result</span> <span style="color: #9d81ba;">Enum</span> [<span style="color: #7CF083;">:ok</span> <span style="color: #62D2DB;">I32</span>] [<span style="color: #7CF083;">:error</span> <span style="color: #62D2DB;">String</span>])
+<pre class="src src-relic"><code><span style="color: #84686E;">;; </span><span style="color: #84686E;">Define a simple enum type with two variants
+</span>(<span style="color: #c86d6d;">def</span> <span style="color: #eed891;">Result</span> <span style="color: #feb193;">Enum</span> [<span style="color: #cea2ca;">:ok</span> <span style="color: #eed891;">I32</span>] [<span style="color: #cea2ca;">:error</span> <span style="color: #eed891;">String</span>])
 
-<span style="color: #454459;">;; </span><span style="color: #454459;">A match statement handling both variants
-</span>(<span style="color: #9d81ba;">match</span> (<span style="color: #62D2DB;">Result</span><span style="color: #7CF083;">:ok</span> <span style="color: #0D9C94;">42</span>)
-  [[<span style="color: #7CF083;">:ok</span> num] (terminal<span style="color: #7CF083;">.write-line</span> (str <span style="color: #f5c791;">"Success with number: "</span> num))]
-  [[<span style="color: #7CF083;">:error</span> msg] (terminal<span style="color: #7CF083;">.write-line</span> (str <span style="color: #f5c791;">"Error occurred: "</span> msg))])
-</pre>
+<span style="color: #84686E;">;; </span><span style="color: #84686E;">A match statement handling both variants
+</span>(<span style="color: #c86d6d;">match</span> (<span style="color: #eed891;">Result</span><span style="color: #cea2ca;">:ok</span> <span style="color: #cea2ca;">42</span>)
+  [[<span style="color: #cea2ca;">:ok</span> num] (terminal<span style="color: #cea2ca;">.write-line</span> (str <span style="color: #A1A0C5;">"Success with number: "</span> num))]
+  [[<span style="color: #cea2ca;">:error</span> msg] (terminal<span style="color: #cea2ca;">.write-line</span> (str <span style="color: #A1A0C5;">"Error occurred: "</span> msg))])
+</code></pre>
 </div></dd>
 
 <dt>seal</dt><dd><p>
@@ -439,14 +441,14 @@ Format: <code>(seal type [T1 T2 ...] {i1 i2 ...}? ,&lt;body&gt;)</code>
 </p>
 
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">def</span> <span style="color: #62D2DB;">Mon</span> <span style="color: #9d81ba;">Sealed</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #9d81ba;">Struct</span>
-  [<span style="color: #7CF083;">.val</span> <span style="color: #62D2DB;">A</span>]
-  [<span style="color: #7CF083;">.stringify</span> <span style="color: #9d81ba;">Proc</span> [<span style="color: #62D2DB;">A</span>] <span style="color: #62D2DB;">String</span>])
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">def</span> <span style="color: #eed891;">Mon</span> <span style="color: #feb193;">Sealed</span> [<span style="color: #eed891;">A</span>] <span style="color: #feb193;">Struct</span>
+  [<span style="color: #cea2ca;">.val</span> <span style="color: #eed891;">A</span>]
+  [<span style="color: #cea2ca;">.stringify</span> <span style="color: #feb193;">Proc</span> [<span style="color: #eed891;">A</span>] <span style="color: #eed891;">String</span>])
 
-(<span style="color: #9d81ba;">seal</span> <span style="color: #62D2DB;">Mon</span> [<span style="color: #62D2DB;">I64</span>] <span style="color: #9d81ba;">struct</span>
-  [<span style="color: #7CF083;">.val</span> <span style="color: #0D9C94;">10</span>]
-  [<span style="color: #7CF083;">.stringify</span> i64<span style="color: #7CF083;">.to-string</span>])
-</pre>
+(<span style="color: #c86d6d;">seal</span> <span style="color: #eed891;">Mon</span> [<span style="color: #eed891;">I64</span>] <span style="color: #c86d6d;">struct</span>
+  [<span style="color: #cea2ca;">.val</span> <span style="color: #cea2ca;">10</span>]
+  [<span style="color: #cea2ca;">.stringify</span> i64<span style="color: #cea2ca;">.to-string</span>])
+</code></pre>
 </div></dd>
 
 <dt>unseal</dt><dd><p>
@@ -461,9 +463,9 @@ Format: <code>(unseal [name value] [T1 T2 ...] [implicit-binding]? ,&lt;body&gt;
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">unseal</span> [mon x] [<span style="color: #62D2DB;">I64</span>]
-  (<span style="color: #7CF083;">.val</span> mon)) <span style="color: #454459;">;; </span><span style="color: #454459;">Unseals the .val from a sealed type.</span>
-</pre>
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">unseal</span> [mon x] [<span style="color: #eed891;">I64</span>]
+  (<span style="color: #cea2ca;">.val</span> mon)) <span style="color: #84686E;">;; </span><span style="color: #84686E;">Unseals the .val from a sealed type.</span>
+</code></pre>
 </div></dd>
 
 <dt>dynamic</dt><dd><p>
@@ -484,8 +486,8 @@ Format: <code>(dynamic &lt;initial_value&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">def</span> counter <span style="color: #9d81ba;">dynamic</span> <span style="color: #0D9C94;">0</span>)
-</pre>
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">def</span> counter <span style="color: #c86d6d;">dynamic</span> <span style="color: #cea2ca;">0</span>)
+</code></pre>
 </div></dd>
 
 <dt>use</dt><dd><p>
@@ -500,8 +502,8 @@ Format: <code>(use &lt;dynamic&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">use</span> counter)
-</pre>
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">use</span> counter)
+</code></pre>
 </div></dd>
 
 <dt>modify</dt><dd><p>
@@ -516,8 +518,8 @@ Format: <code>(modify &lt;dynamic&gt; &lt;new_value&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">modify</span> counter (+ (<span style="color: #9d81ba;">use</span> counter) <span style="color: #0D9C94;">1</span>))
-</pre>
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">modify</span> counter (+ (<span style="color: #c86d6d;">use</span> counter) <span style="color: #cea2ca;">1</span>))
+</code></pre>
 </div></dd>
 
 <dt>bind</dt><dd><p>
@@ -534,14 +536,14 @@ Format: <code>(bind [name value] ,&lt;body&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(terminal<span style="color: #7CF083;">.write-line</span> (to-string counter)) <span style="color: #454459;">;; </span><span style="color: #454459;">prints 0
+<pre class="src src-relic"><code>(terminal<span style="color: #cea2ca;">.write-line</span> (to-string counter)) <span style="color: #84686E;">;; </span><span style="color: #84686E;">prints 0
 </span>
-(<span style="color: #9d81ba;">bind</span> [counter <span style="color: #0D9C94;">100</span>]
-  (<span style="color: #9d81ba;">modify</span> counter (+ (<span style="color: #9d81ba;">use</span> counter) <span style="color: #0D9C94;">10</span>))      
-  (terminal<span style="color: #7CF083;">.write-line</span> (to-string counter))) <span style="color: #454459;">;; </span><span style="color: #454459;">prints 110
+(<span style="color: #c86d6d;">bind</span> [counter <span style="color: #cea2ca;">100</span>]
+  (<span style="color: #c86d6d;">modify</span> counter (+ (<span style="color: #c86d6d;">use</span> counter) <span style="color: #cea2ca;">10</span>))      
+  (terminal<span style="color: #cea2ca;">.write-line</span> (to-string counter))) <span style="color: #84686E;">;; </span><span style="color: #84686E;">prints 110
 </span>
-(terminal<span style="color: #7CF083;">.write-line</span> (to-string counter)) <span style="color: #454459;">;; </span><span style="color: #454459;">prints 0</span>
-</pre>
+(terminal<span style="color: #cea2ca;">.write-line</span> (to-string counter)) <span style="color: #84686E;">;; </span><span style="color: #84686E;">prints 0</span>
+</code></pre>
 </div></dd>
 
 <dt>instance</dt><dd><p>
@@ -556,16 +558,16 @@ Format: <code>(instance type trait implementation)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">instance</span> <span style="color: #62D2DB;">I64</span> <span style="color: #62D2DB;">Num</span>
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">instance</span> <span style="color: #eed891;">I64</span> <span style="color: #eed891;">Num</span>
   [(+ subtract multiply)])
-</pre>
+</code></pre>
 </div></dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-org46d30c0" class="outline-3">
-<h3 id="org46d30c0">Binding and Control Flow</h3>
-<div class="outline-text-3" id="text-org46d30c0">
+<div id="outline-container-org45ee1bb" class="outline-3">
+<h3 id="org45ee1bb">Binding and Control Flow</h3>
+<div class="outline-text-3" id="text-org45ee1bb">
 <dl class="org-dl">
 <dt>if</dt><dd><p>
 Conditional expression that evaluates and returns one of two branches, based on a boolean condition.
@@ -579,11 +581,11 @@ Format: <code>(if condition true-branch false-branch)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">if</span> <span style="color: #7CF083;">:true</span> <span style="color: #f5c791;">"It's true!"</span> <span style="color: #f5c791;">"It's false."</span>) <span style="color: #454459;">;; </span><span style="color: #454459;">Returns "It's true!"
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">if</span> <span style="color: #cea2ca;">:true</span> <span style="color: #A1A0C5;">"It's true!"</span> <span style="color: #A1A0C5;">"It's false."</span>) <span style="color: #84686E;">;; </span><span style="color: #84686E;">Returns "It's true!"
 </span>
-(<span style="color: #9d81ba;">def</span> pick <span style="color: #9d81ba;">proc</span> [(b <span style="color: #62D2DB;">Bool</span>) (x <span style="color: #62D2DB;">I64</span>) (y <span style="color: #62D2DB;">I64</span>)] (<span style="color: #9d81ba;">if</span> b x y))
-(pick <span style="color: #7CF083;">:false</span> <span style="color: #0D9C94;">10</span> <span style="color: #0D9C94;">5</span>) <span style="color: #454459;">;; </span><span style="color: #454459;">Evaluates to 5</span>
-</pre>
+(<span style="color: #c86d6d;">def</span> pick <span style="color: #c86d6d;">proc</span> [(b <span style="color: #eed891;">Bool</span>) (x <span style="color: #eed891;">I64</span>) (y <span style="color: #eed891;">I64</span>)] (<span style="color: #c86d6d;">if</span> b x y))
+(pick <span style="color: #cea2ca;">:false</span> <span style="color: #cea2ca;">10</span> <span style="color: #cea2ca;">5</span>) <span style="color: #84686E;">;; </span><span style="color: #84686E;">Evaluates to 5</span>
+</code></pre>
 </div></dd>
 
 <dt>cond</dt><dd><p>
@@ -598,22 +600,22 @@ Format: <code>(cond [condition action] ...)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">cond</span> 
-  [<span style="color: #7CF083;">:false</span> <span style="color: #f5c791;">"This won't execute"</span>]
-  [<span style="color: #7CF083;">:true</span> <span style="color: #f5c791;">"This will execute first"</span>]
-  [<span style="color: #7CF083;">:true</span> <span style="color: #f5c791;">"This won't execute, since the first true condition matched."</span>])
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">cond</span> 
+  [<span style="color: #cea2ca;">:false</span> <span style="color: #A1A0C5;">"This won't execute"</span>]
+  [<span style="color: #cea2ca;">:true</span> <span style="color: #A1A0C5;">"This will execute first"</span>]
+  [<span style="color: #cea2ca;">:true</span> <span style="color: #A1A0C5;">"This won't execute, since the first true condition matched."</span>])
 
-(<span style="color: #9d81ba;">def</span> weekday <span style="color: #9d81ba;">proc</span> [(n <span style="color: #62D2DB;">U8</span>)]
-  (<span style="color: #9d81ba;">cond</span> 
-    [(= n <span style="color: #0D9C94;">1</span>) <span style="color: #f5c791;">"Monday"</span>]
-    [(= n <span style="color: #0D9C94;">2</span>) <span style="color: #f5c791;">"Tuesday"</span>]
-    [(= n <span style="color: #0D9C94;">3</span>) <span style="color: #f5c791;">"Wednesday"</span>]
-    [(= n <span style="color: #0D9C94;">4</span>) <span style="color: #f5c791;">"Thursday"</span>]
-    [(= n <span style="color: #0D9C94;">5</span>) <span style="color: #f5c791;">"Friday"</span>]
-    [(= n <span style="color: #0D9C94;">6</span>) <span style="color: #f5c791;">"Saturday"</span>]
-    [(= n <span style="color: #0D9C94;">7</span>) <span style="color: #f5c791;">"Sunday"</span>]
-    [<span style="color: #7CF083;">:true</span> <span style="color: #f5c791;">"Invalid Weekday!"</span>])
-</pre>
+(<span style="color: #c86d6d;">def</span> weekday <span style="color: #c86d6d;">proc</span> [(n <span style="color: #eed891;">U8</span>)]
+  (<span style="color: #c86d6d;">cond</span> 
+    [(= n <span style="color: #cea2ca;">1</span>) <span style="color: #A1A0C5;">"Monday"</span>]
+    [(= n <span style="color: #cea2ca;">2</span>) <span style="color: #A1A0C5;">"Tuesday"</span>]
+    [(= n <span style="color: #cea2ca;">3</span>) <span style="color: #A1A0C5;">"Wednesday"</span>]
+    [(= n <span style="color: #cea2ca;">4</span>) <span style="color: #A1A0C5;">"Thursday"</span>]
+    [(= n <span style="color: #cea2ca;">5</span>) <span style="color: #A1A0C5;">"Friday"</span>]
+    [(= n <span style="color: #cea2ca;">6</span>) <span style="color: #A1A0C5;">"Saturday"</span>]
+    [(= n <span style="color: #cea2ca;">7</span>) <span style="color: #A1A0C5;">"Sunday"</span>]
+    [<span style="color: #cea2ca;">:true</span> <span style="color: #A1A0C5;">"Invalid Weekday!"</span>])
+</code></pre>
 </div></dd>
 
 <dt>labels</dt><dd><p>
@@ -632,16 +634,16 @@ Format: <code>(labels &lt;body&gt; [label &lt;action&gt;] ...)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">labels</span> (<span style="color: #9d81ba;">go-to</span> <span style="color: #0bc9cf;">start</span>)
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">labels</span> (<span style="color: #c86d6d;">go-to</span> <span style="color: #A1DDD7;">start</span>)
   [start [x] x]
-  [end <span style="color: #0D9C94;">27</span>])
+  [end <span style="color: #cea2ca;">27</span>])
 
-(<span style="color: #9d81ba;">labels</span> (<span style="color: #9d81ba;">go-to</span> <span style="color: #0bc9cf;">loop</span> <span style="color: #0D9C94;">0</span>)
-  [<span style="color: #9d81ba;">loop</span> [x] (<span style="color: #9d81ba;">if</span> (&lt; x <span style="color: #0D9C94;">10</span>)
-                (<span style="color: #9d81ba;">go-to</span> <span style="color: #0bc9cf;">loop</span> (+ x <span style="color: #0D9C94;">1</span>))
-                (<span style="color: #9d81ba;">go-to</span> <span style="color: #0bc9cf;">end</span>))]
-  [end (terminal<span style="color: #7CF083;">.write-line</span> <span style="color: #f5c791;">"Loop Done"</span>)])
-</pre>
+(<span style="color: #c86d6d;">labels</span> (<span style="color: #c86d6d;">go-to</span> <span style="color: #A1DDD7;">loop</span> <span style="color: #cea2ca;">0</span>)
+  [<span style="color: #c86d6d;">loop</span> [x] (<span style="color: #c86d6d;">if</span> (&lt; x <span style="color: #cea2ca;">10</span>)
+                (<span style="color: #c86d6d;">go-to</span> <span style="color: #A1DDD7;">loop</span> (+ x <span style="color: #cea2ca;">1</span>))
+                (<span style="color: #c86d6d;">go-to</span> <span style="color: #A1DDD7;">end</span>))]
+  [end (terminal<span style="color: #cea2ca;">.write-line</span> <span style="color: #A1A0C5;">"Loop Done"</span>)])
+</code></pre>
 </div></dd>
 
 <dt>go-to</dt><dd><p>
@@ -657,8 +659,8 @@ Format: <code>(go-to label [arguments]*)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">labels</span> (<span style="color: #9d81ba;">go-to</span> <span style="color: #0bc9cf;">val</span> <span style="color: #0D9C94;">7</span>) [val [x] x])
-</pre>
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">labels</span> (<span style="color: #c86d6d;">go-to</span> <span style="color: #A1DDD7;">val</span> <span style="color: #cea2ca;">7</span>) [val [x] x])
+</code></pre>
 </div></dd>
 
 <dt>with-reset</dt><dd></dd>
@@ -671,9 +673,9 @@ Sample usage:
 </dl>
 </div>
 </div>
-<div id="outline-container-orgbc3c8e3" class="outline-3">
-<h3 id="orgbc3c8e3">Type Casting and Information</h3>
-<div class="outline-text-3" id="text-orgbc3c8e3">
+<div id="outline-container-org1dd5aae" class="outline-3">
+<h3 id="org1dd5aae">Type Casting and Information</h3>
+<div class="outline-text-3" id="text-org1dd5aae">
 <dl class="org-dl">
 <dt>is</dt><dd><p>
 Assert that a value is a specific type. Primary usages are to restrict the
@@ -686,10 +688,10 @@ Format: <code>(is &lt;value&gt; &lt;type&gt;)</code>
 </p>
 
 <div class="org-src-container">
-<pre class="src src-relic"><span style="color: #454459;">;; </span><span style="color: #454459;">(new 3) would create a pointer to a 64-bit integer (the default)
-</span><span style="color: #454459;">;; </span><span style="color: #454459;">(new (is 3 U32)) restricts the type of the literal to 32 bits
-</span>(new (<span style="color: #9d81ba;">is</span> <span style="color: #0D9C94;">3</span> <span style="color: #62D2DB;">U32</span>))
-</pre>
+<pre class="src src-relic"><code><span style="color: #84686E;">;; </span><span style="color: #84686E;">(new 3) would create a pointer to a 64-bit integer (the default)
+</span><span style="color: #84686E;">;; </span><span style="color: #84686E;">(new (is 3 U32)) restricts the type of the literal to 32 bits
+</span>(new (<span style="color: #c86d6d;">is</span> <span style="color: #cea2ca;">3</span> <span style="color: #eed891;">U32</span>))
+</code></pre>
 </div></dd>
 
 <dt>into</dt><dd></dd>
@@ -719,8 +721,8 @@ Format: <code>(widen &lt;value&gt; &lt;type&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">
-</pre>
+<pre class="src src-relic"><code>
+</code></pre>
 </div></dd>
 
 <dt>narrow</dt><dd></dd>
@@ -741,11 +743,11 @@ Format: <code>(size-of &lt;type&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">def</span> <span style="color: #62D2DB;">Point</span> <span style="color: #9d81ba;">Struct</span> [<span style="color: #7CF083;">.x</span> <span style="color: #62D2DB;">F32</span>] [<span style="color: #7CF083;">.y</span> <span style="color: #62D2DB;">F32</span>])
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">def</span> <span style="color: #eed891;">Point</span> <span style="color: #feb193;">Struct</span> [<span style="color: #cea2ca;">.x</span> <span style="color: #eed891;">F32</span>] [<span style="color: #cea2ca;">.y</span> <span style="color: #eed891;">F32</span>])
 
-<span style="color: #454459;">;; </span><span style="color: #454459;">Allocate enough memory to store 4 Points
-</span>(<span style="color: #9d81ba;">def</span> pos-memory memory<span style="color: #7CF083;">.allocate</span> (* (size-of <span style="color: #62D2DB;">Point</span>)))
-</pre>
+<span style="color: #84686E;">;; </span><span style="color: #84686E;">Allocate enough memory to store 4 Points
+</span>(<span style="color: #c86d6d;">def</span> pos-memory memory<span style="color: #cea2ca;">.allocate</span> (* (size-of <span style="color: #eed891;">Point</span>)))
+</code></pre>
 </div></dd>
 
 <dt>align-of</dt><dd><p>
@@ -761,10 +763,10 @@ Format: <code>(align-of &lt;type&gt;)</code>
 Sample usage:
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">(<span style="color: #9d81ba;">def</span> <span style="color: #62D2DB;">Point</span> <span style="color: #9d81ba;">Struct</span> [<span style="color: #7CF083;">.x</span> <span style="color: #62D2DB;">F32</span>] [<span style="color: #7CF083;">.y</span> <span style="color: #62D2DB;">F32</span>])
+<pre class="src src-relic"><code>(<span style="color: #c86d6d;">def</span> <span style="color: #eed891;">Point</span> <span style="color: #feb193;">Struct</span> [<span style="color: #cea2ca;">.x</span> <span style="color: #eed891;">F32</span>] [<span style="color: #cea2ca;">.y</span> <span style="color: #eed891;">F32</span>])
 
-(ailgn-of <span style="color: #62D2DB;">Point</span>) <span style="color: #454459;">;; </span><span style="color: #454459;">=&gt; 4</span>
-</pre>
+(ailgn-of <span style="color: #eed891;">Point</span>) <span style="color: #84686E;">;; </span><span style="color: #84686E;">=&gt; 4</span>
+</code></pre>
 </div></dd>
 
 <dt>offset-of</dt><dd><p>
@@ -781,18 +783,18 @@ Sample usage:
 </p>
 
 <div class="org-src-container">
-<pre class="src src-relic"> (<span style="color: #9d81ba;">def</span> <span style="color: #62D2DB;">Point</span> <span style="color: #9d81ba;">Struct</span> [<span style="color: #7CF083;">.x</span> <span style="color: #62D2DB;">F32</span>] [<span style="color: #7CF083;">.y</span> <span style="color: #62D2DB;">F32</span>])
+<pre class="src src-relic"><code> (<span style="color: #c86d6d;">def</span> <span style="color: #eed891;">Point</span> <span style="color: #feb193;">Struct</span> [<span style="color: #cea2ca;">.x</span> <span style="color: #eed891;">F32</span>] [<span style="color: #cea2ca;">.y</span> <span style="color: #eed891;">F32</span>])
 
- (offset-of x <span style="color: #62D2DB;">Point</span>) <span style="color: #454459;">;; </span><span style="color: #454459;">=&gt; 0
-</span> (offset-of y <span style="color: #62D2DB;">Point</span>) <span style="color: #454459;">;; </span><span style="color: #454459;">=&gt; 4</span>
-</pre>
+ (offset-of x <span style="color: #eed891;">Point</span>) <span style="color: #84686E;">;; </span><span style="color: #84686E;">=&gt; 0
+</span> (offset-of y <span style="color: #eed891;">Point</span>) <span style="color: #84686E;">;; </span><span style="color: #84686E;">=&gt; 4</span>
+</code></pre>
 </div></dd>
 </dl>
 </div>
 </div>
-<div id="outline-container-orge0e2a9b" class="outline-3">
-<h3 id="orge0e2a9b">Type formers</h3>
-<div class="outline-text-3" id="text-orge0e2a9b">
+<div id="outline-container-org17df3bb" class="outline-3">
+<h3 id="org17df3bb">Type formers</h3>
+<div class="outline-text-3" id="text-org17df3bb">
 <dl class="org-dl">
 <dt>Proc</dt><dd><p>
 Create a new procedure type.
@@ -806,11 +808,11 @@ Format: <code>(Proc [&lt;Types...&gt;] &lt;ReturnType&gt;)</code>
 Sample usage: 
 </p>
 <div class="org-src-container">
-<pre class="src src-relic">  (<span style="color: #9d81ba;">ann</span> print-age <span style="color: #9d81ba;">Proc</span> [<span style="color: #62D2DB;">I64</span>] <span style="color: #62D2DB;">Unit</span>)
-  (<span style="color: #9d81ba;">def</span> print-age <span style="color: #9d81ba;">proc</span> [age] <span style="color: #9d81ba;">seq</span>
-    (terminal<span style="color: #7CF083;">.write-string</span> <span style="color: #f5c791;">"Age: "</span>)
-    (terminal<span style="color: #7CF083;">.write-string</span> (to-string age)))
-</pre>
+<pre class="src src-relic"><code>  (<span style="color: #c86d6d;">ann</span> print-age <span style="color: #feb193;">Proc</span> [<span style="color: #eed891;">I64</span>] <span style="color: #eed891;">Unit</span>)
+  (<span style="color: #c86d6d;">def</span> print-age <span style="color: #c86d6d;">proc</span> [age] <span style="color: #c86d6d;">seq</span>
+    (terminal<span style="color: #cea2ca;">.write-string</span> <span style="color: #A1A0C5;">"Age: "</span>)
+    (terminal<span style="color: #cea2ca;">.write-string</span> (to-string age)))
+</code></pre>
 </div></dd>
 
 <dt>Array</dt><dd></dd>
@@ -874,7 +876,7 @@ Sample usage:
 </div>
 <div id="postamble" class="status">
 <p class="author">Author: Connor Fynn Redfern</p>
-<p class="date">Created: 2026-08-04 Tue 09:13</p>
+<p class="date">Created: 2026-12-01 Tue 13:33</p>
 <p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
 </div>
 </body>

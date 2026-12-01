@@ -1,5 +1,5 @@
 #+html_head: <link rel="stylesheet" href="../../doc-style.css" type="text/css"/>
-#+title: Relic Spec - Libraries
+#+title: Lang
 #+options: num:nil toc:nil
 
 [[file:../index.org][up]]

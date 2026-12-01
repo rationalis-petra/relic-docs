@@ -253,6 +253,8 @@ memory as needed to variour resources.
 
 * Pipeline
 + Cull : Type ::
+  The cull type is used to configure fa
+  
 + BlendOp : Type ::
 + BlendFactor : Type ::
 + BlendComponentState : Type ::
@@ -268,26 +270,77 @@ memory as needed to variour resources.
   [.stencil-format Maybe Format]
   [.colour-targets Slice ColourTarget])
   #+end_src
+ 
+  Explanation of fields
+  + cull : determines which face winding type (from the perspective of the
+    camera) is culled. Usually either clorkwise or counter-clockwise. See the
+    =Cull= types for more detail.
   
 + Pipeline : Type ::
+  Opaque handle over a GPU pipeline. This is used both for compute pipelines and
+  raster pipelines.
 
 + create-compute-pipeline : Proc [(Slice U32)] Pipeline) ::
 
 + FirstStageIR : Type ::
 + create-graphics-pipeline : Proc [(Enum 64 [:vertex-ir (Slice U32)] [:meshlet-ir (Slice U32)]) (Slice U32) RasterDescription] Pipeline ::
+  
 + destroy-pipeline : Proc [Pipeline] Unit ::
+  Destory either a compute or raster pipeline. Necessary cleanup once they are
+  no longer needed.
 
 + Semaphore : Type ::
+  A semaphore is a primitive used for GPU-CPU synchronization. Semaphores in
+  Hedron are timeline semaphores, meaning that they are associated with an
+  unsigned interger. This integer is only allowed to increase. To signal the
+  semaphore, the GPU increments it to a specific value, and to wait on the
+  semaphore, the CPU waits for it to reach a specific value.
+
 + create-semaphore : Proc [U64] Semaphore ::
+  Create a new semaphore for use with the =current-device=. The argument is the
+  initial value of the semaphore.
+
 + wait-semaphore : Proc [Semaphore U64] Unit ::
+  The host (CPU) will until the provided semaphore's internal value reaches the
+  provided value.
+
 + destroy-semaphore : Proc [Semaphore] Unit ::
+  Cleanup. Indicates to hedron that any resources allocated to this semaphore
+  can be freed up and reused.
 
 * Commands
 + CommandBuffer : Type ::
-+ start-recording : (Proc [] CommandBuffer) ::
+  A command buffer represents a list of commands that will get executed on the
+  CPU. All functions which add a command to this command buffer do very little
+  when executed, instead simply appending them to the list. It is only at the
+  point that submit-commands is called are these sent to the GPU for execution.
+  
++ start-recording : (Proc [] CommandBuffer) :: 
+  Creates a new command-buffer for the =current-device=.
+  
 + submit-commands : (Proc [(Slice CommandBuffer) Semaphore U64] Unit) ::
+  Submits a list of command buffers to the =current-device=. Once the commands
+  in all buffers are complete, the GPU will signal the provided semaphore by
+  setting it to the provided value, if doing so would increment the semaphore's value.
 
 + Stage : Type ::
+  When submitting commands to a command buffer, 
+  #+begin_src relic
+(Named Stage Flags
+       :indirect
+       :index-input
+       :vertex
+       :task
+       :mesh
+       :depth-stencil-tests
+       :fragment
+       :colour-output
+       :compute
+       :transfer
+       :host
+       :all)
+  #+end_src
+
 + Access : Type ::
 + LoadOp : Type ::
 + StoreOp : Type ::
@@ -307,14 +360,28 @@ memory as needed to variour resources.
 + set-pipeline : (Proc [CommandBuffer Pipeline] Unit) ::
 + set-sampler-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit) ::
 + set-texture-descriptor-heap : (Proc [CommandBuffer DeviceRange] Unit) ::
++ start-render-pass : (Proc [CommandBuffer RenderDescription] Unit) ::
++ end-render-pass : (Proc [CommandBuffer] Unit) ::
 + copy-memory : (Proc [CommandBuffer DeviceRange DeviceRange] Unit) ::
 + copy-memory-to-texture : (Proc [CommandBuffer DeviceRange Texture TextureCopyDescription] Unit) ::
 + copy-texture-to-memory : (Proc [CommandBuffer Texture DeviceRange TextureCopyDescription] Unit) ::
 + dispatch : (All [A] Proc [CommandBuffer A (Tile [3] U32)] Unit) ::
 + dispatch-indirect : (All [A] Proc [CommandBuffer A DeviceRange] Unit) ::
 + draw : (All [A] Proc [CommandBuffer A U32 U32 U32 U32] Unit) ::
+  Using the current pipeline and render-pass, both of which must have been set
+  with =set-pipeline= and =set-render-pass=, respectively. The parameters are:
+  + buffer : CommandBuffer - The command buffer this draw call is appended to
+  + args : A - The argument provided as push constants to the vertex and
+    fragment shaders. Note that it is expected that the layout of A and the
+    layout of the push constants match.
+  + nvertices : U64 - The number vertices to draw.
+  + ninstances : U64 - The number of instances to draw
+  + vertex-start : U64 - The index of the first vertex. For instance, if
+    nvertices is 3 and vertex-start is 0, then in the shaders, gl_vertexIndex
+    will be either 0, 1, or 2. If nvertices i 3 and vertex-start is 3, then it
+    will range over 3, 4 and 5 instead.
+  + instance-start : Same as vertex-start, but for the instance.
+
 + draw-indexed : (All [A] Proc [CommandBuffer A DeviceRange IndexType U32 U32 U32 U32 U32] Unit) ::
 + draw-indirect : (All [A] Proc [CommandBuffer A DeviceRange U32 U32] Unit) ::
 + draw-indexed-indirect : (All [A] Proc [CommandBuffer A DeviceRange IndexType DeviceRange U32 U32] Unit) ::
-+ start-render-pass : (Proc [CommandBuffer RenderDescription] Unit) ::
-+ end-render-pass : (Proc [CommandBuffer] Unit) ::

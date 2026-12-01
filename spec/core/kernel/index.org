@@ -1,5 +1,5 @@
 #+html_head: <link rel="stylesheet" href="../../../doc-style.css" type="text/css"/>
-#+title: Kernel
+#+title: Core.Kernel
 #+options: num:nil toc:nil
 
 [[file:../index.org][up]]
